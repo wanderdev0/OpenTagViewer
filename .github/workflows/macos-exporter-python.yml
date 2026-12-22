@@ -173,9 +173,12 @@ jobs:
       # python/exporter/version.py agree on, so the zip name, the release name, and the version the
       # app reports about itself cannot come apart.
       APP_VERSION: ${{ needs.test-release-version.outputs.app-version }}
-      # macOS must not build on a system interpreter: see the tkinter note below. Elsewhere this
-      # is uv's own default, stated rather than assumed.
-      UV_PYTHON_PREFERENCE: ${{ matrix.os == 'macos' && 'only-managed' || 'managed' }}
+      # macOS and Windows build on the Python uv downloads. python.org and setup-python publish no
+      # macOS or Windows build of 3.13.18, the first 3.13 that rejects the compromised eMudhra keys,
+      # so the runner's own 3.13 cannot pass the check after "Install dependencies". macOS must not
+      # build on a system interpreter anyway: see the tkinter note below. Linux does get 3.13.18
+      # from setup-python, so it keeps uv's own default, stated rather than assumed.
+      UV_PYTHON_PREFERENCE: ${{ matrix.os == 'linux' && 'managed' || 'only-managed' }}
 
       # The macOS-local export route only works on macOS 14 and earlier - 15 tightened keychain
       # access so the BeaconStore key cannot be read - so every Mac this binary has to run on is
@@ -188,10 +191,14 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+    # check-latest is for the Linux jobs, which build on this interpreter: the runner image's cached
+    # 3.13 can be older than 3.13.18, and the eMudhra check below would then stop the build. On macOS
+    # and Windows this Python only runs the helpers in scripts/ - see UV_PYTHON_PREFERENCE above.
     - name: Set up Python ${{ env.PYINSTALLER_PYTHON_VER }} (${{ matrix.arch }})
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ env.PYINSTALLER_PYTHON_VER }}
+        check-latest: true
 
     - name: Install uv
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -244,6 +251,16 @@ jobs:
     - name: Check the interpreter has tkinter
       working-directory: ./python
       run: uv run --frozen python -c "import tkinter; print('Tk', tkinter.TkVersion)"
+
+    # The interpreter PyInstaller is about to freeze has to reject the eight eMudhra intermediate
+    # keys that turned out to be public (GHSA-6q48-6c7w-9gw2 / CVE-2026-144304). CPython does from
+    # these patch releases on (CVE-2026-115557), whatever CA list is loaded. 1.5.3 shipped 3.13.17,
+    # the release before. AGENTS.md rule 25.
+    - name: Check the interpreter rejects the compromised eMudhra keys
+      working-directory: ./python
+      # A literal block, because the command contains ": ", which YAML reads as a key otherwise.
+      run: |
+        uv run --frozen python -c "import sys; v = sys.version_info; need = {(3, 11): 18, (3, 12): 16, (3, 13): 18, (3, 14): 10, (3, 15): 2}.get((v.major, v.minor), 0 if v >= (3, 11) else 99); assert v.micro >= need, 'Python ' + sys.version.split()[0] + ' cannot reject the compromised eMudhra keys (CVE-2026-115557); build with a newer release'"
 
     # --collect-all unicorn is not optional, and its absence is invisible until somebody runs the
     # result. unicorn loads its native library through ctypes at runtime, so PyInstaller's analysis

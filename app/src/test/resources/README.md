@@ -8,6 +8,9 @@ What does *not* belong here is anything the exporter reads on the way in — the
 and Macless Haystack key files live in `python/test/resources/keyfiles/`, because a key file is
 raw material consumed before a bundle exists and Java never sees one.
 
+The exception is `certificates/`, which is not an export: `distrusted-roots.pem` holds the two public
+root certificates `trust_store.py` refuses, for `test_trust_store.py`.
+
 ## `19032025/`
 
 A redacted copy of a real OpenTagViewer export (`OPENTAGVIEWER.yml` reports

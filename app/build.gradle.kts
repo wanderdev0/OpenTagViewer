@@ -471,6 +471,13 @@ chaquopy {
             // writes bundles of its own. Pinned to the exporter's version in python/pyproject.toml
             // so one repository ships one PyYAML, for the same reason it ships one FindMy.py.
             install("PyYAML==6.0.2")
+
+            // The CA list Python verifies every request to Apple against, in place of the copy
+            // Chaquopy bundles - see trust_store.py and AGENTS.md rule 25. Chaquopy's is frozen at
+            // the Chaquopy version, and 16.1.0's still trusts the roots behind the eMudhra key
+            // compromise (GHSA-6q48-6c7w-9gw2 / CVE-2026-144304). Pinned in four places, as rule 14
+            // requires, and moved forward whenever a CA incident lands.
+            install("certifi==2026.11.20")
         }
     }
     productFlavors {}

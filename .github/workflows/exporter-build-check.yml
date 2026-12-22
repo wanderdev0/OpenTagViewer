@@ -36,6 +36,13 @@ jobs:
     name: Build and start the Windows binary
     runs-on: windows-latest
 
+    env:
+      # Build on the Python uv downloads, like the release workflow's Windows job. python.org and
+      # setup-python publish no Windows or macOS build of 3.13.18, the first 3.13 that rejects the
+      # compromised eMudhra keys, so the runner's own 3.13 cannot pass the check after "Install
+      # dependencies". The Python set up below only runs scripts/clear_windows_cfg.py.
+      UV_PYTHON_PREFERENCE: only-managed
+
     steps:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,6 +65,17 @@ jobs:
     - name: Install dependencies
       working-directory: ./python
       run: uv sync --frozen --no-default-groups --group build
+
+    # The interpreter PyInstaller is about to freeze has to reject the eight eMudhra intermediate
+    # keys that turned out to be public (GHSA-6q48-6c7w-9gw2 / CVE-2026-144304). CPython does from
+    # these patch releases on (CVE-2026-115557), whatever CA list is loaded. Checked in the venv that
+    # gets bundled, like tkinter is in the release workflow, rather than in whatever python is first
+    # on PATH. AGENTS.md rule 25.
+    - name: Check the interpreter rejects the compromised eMudhra keys
+      working-directory: ./python
+      # A literal block, because the command contains ": ", which YAML reads as a key otherwise.
+      run: |
+        uv run --frozen python -c "import sys; v = sys.version_info; need = {(3, 11): 18, (3, 12): 16, (3, 13): 18, (3, 14): 10, (3, 15): 2}.get((v.major, v.minor), 0 if v >= (3, 11) else 99); assert v.micro >= need, 'Python ' + sys.version.split()[0] + ' cannot reject the compromised eMudhra keys (CVE-2026-115557); build with a newer release'"
 
     # **Before freezing anything**, because it separates two very different faults that look
     # identical from outside. The frozen binary dies inside `emu_start` after importing unicorn,

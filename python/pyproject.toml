@@ -18,6 +18,11 @@ dependencies = [
     "pycryptodome==3.22.0",
     # OPENTAGVIEWER.yml.
     "PyYAML==6.0.2",
+    # The CA list exporter/certs.py hands OpenSSL when the system has no default file - which on
+    # Windows is every run, frozen or not. Pinned with the app's copy (AGENTS.md rules 14 and 25):
+    # 2026.7.22, which this used to resolve to, still trusted the emSign root behind the eMudhra
+    # key compromise (GHSA-6q48-6c7w-9gw2 / CVE-2026-144304).
+    "certifi==2026.11.20",
     # AES-encrypted zip output. The stdlib's zipfile can only *read* legacy ZipCrypto, so
     # writing an encrypted bundle needs this. Pulls pycryptodomex, which is the same library
     # as pycryptodome above under a different namespace - both end up installed.

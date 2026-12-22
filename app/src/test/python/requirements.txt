@@ -12,5 +12,8 @@
 git+https://github.com/parawanderer/FindMy.py@37d5ca0b4ab0143e53ca158d61cf6d5e18bd6ba8
 NSKeyedUnArchiver==1.5
 PyYAML==6.0.2
+# The CA list the app's Python trusts instead of Chaquopy's frozen one (trust_store.py,
+# AGENTS.md rule 25). test_trust_store.py fails if this version carries a refused root.
+certifi==2026.11.20
 
 pytest>=8.0

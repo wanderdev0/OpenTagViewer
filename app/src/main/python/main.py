@@ -1,3 +1,7 @@
+# First, before anything imports aiohttp: it builds its default SSL contexts at import time, and one
+# built before this would keep Chaquopy's frozen CA list. See trust_store.py and AGENTS.md rule 25.
+import trust_store  # noqa: F401 - installs the CA list when imported
+
 from enum import Enum
 from typing import Any, NamedTuple, cast
 import json

@@ -34,6 +34,10 @@ and the one users cannot diagnose for themselves.
 
 from __future__ import annotations
 
+# Before exporter.icloud brings in aiohttp. main.py has already done this in the app; it is repeated
+# so the CA list does not depend on which module was imported first. See trust_store.py.
+import trust_store  # noqa: F401 - installs the CA list when imported
+
 import base64
 import json
 import plistlib

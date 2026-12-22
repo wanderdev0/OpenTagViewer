@@ -883,6 +883,43 @@ the row (`moveToFirst()`), and do the same for any `PRAGMA` run for its effect.
 `auto_vacuum` on it is always 0. `CompactingAfterDeletingHistoryTest` reads the files byte for byte
 for text only the deleted rows carried, and both of its tests fail with the cursor left unread.
 
+### 25. Python trusts the CA list this repository pins, not the one Chaquopy shipped
+
+**Chaquopy decides which certificate authorities the app's Python trusts, and its answer is
+frozen.** It replaces `ssl.SSLContext.set_default_verify_paths` so every context loads a
+`cacert.pem` bundled with Chaquopy, which only changes when the Chaquopy version does. FindMy.py adds
+Apple's root on top of that list rather than pinning, and nothing checks revocation.
+
+That cost something in October 2026, when the private keys of eight eMudhra intermediate CAs turned
+out to be computable from their public certificates (GHSA-6q48-6c7w-9gw2 / CVE-2026-144304).
+Chaquopy 16.1.0's list, from May 2025, still trusted both the root the six TLS ones chain to and the
+root that cross-signed all eight, and the APK's Python 3.12.7 has no denylist. So app 1.2.0 would
+accept a certificate forged for `setup.icloud.com` from anyone on the network path. Nothing failed,
+and every test passed.
+
+`trust_store.py` replaces the list with `certifi`'s when it is imported, and leaves
+`DISTRUSTED_ROOTS` out of whatever list a context loads by default, Chaquopy's included when certifi
+cannot be used. **A context handed a list of its own is not filtered**, so do not pass a full CA list
+through `cafile=` or `load_verify_locations`. Four things follow:
+
+- **Move `certifi` forward when a CA incident lands**, in rule 14's four places.
+  `test_trust_store.py` and `python/test/test_certs.py` fail if the pinned version carries a refused
+  root.
+- **Keep `import trust_store` first in `main.py`.** aiohttp builds its default SSL contexts when it
+  is imported, and one built before the swap keeps Chaquopy's list.
+- **A newer Chaquopy does not retire this.** Its list is frozen at its own release, just later.
+- **Freeze the exporter on a Python that has CPython's denylist** (CVE-2026-115557): 3.11.18,
+  3.12.16, 3.13.18, 3.14.10, 3.15.2, or newer than those. Both build workflows stop on anything
+  older. 3.13.18 is source-only, so python.org and setup-python have no Windows or macOS build of it,
+  and those jobs set `UV_PYTHON_PREFERENCE: only-managed` to build on uv's. Drop that and uv takes the
+  runner's 3.13.17. Linux does get it from setup-python, which is what `check-latest` is there for.
+
+The desktop exporter gets the same `certifi` through `uv.lock`. `exporter/certs.py` hands it to
+OpenSSL whenever the system has no default CA file, and on Windows that is every run, not only
+frozen ones. **On Windows the pin alone does not remove these roots**: Python also loads the system's
+ROOT store, which can hold both. What refuses the compromised intermediates there is the interpreter's
+denylist, which is why the version check above is not optional.
+
 ---
 
 ## Building and testing

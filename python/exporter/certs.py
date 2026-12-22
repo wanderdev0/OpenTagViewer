@@ -24,9 +24,10 @@ every public Apple host at once. FindMy.py needs to know nothing: its
 ``ssl.create_default_context()`` reads that variable when it builds the context, which is why this
 has to run before the first request, and why the entry points call it first thing.
 
-It only fills a gap. A user who has set ``SSL_CERT_FILE`` themselves keeps it, and a machine whose
-own default bundle exists -- every normal from-source run -- is left alone, so this changes nothing
-outside the frozen-on-a-bare-system case it is for.
+It only fills a gap. A user who has set ``SSL_CERT_FILE`` themselves keeps it, and a machine where
+OpenSSL's own default file exists is left alone. Windows normally has no such file, so there
+``certifi``'s bundle is used on every run, from source as well as frozen, next to the Windows
+certificate store, which Python loads by itself.
 """
 
 from __future__ import annotations
@@ -49,8 +50,8 @@ def ensure_ca_bundle() -> None:
     default = ssl.get_default_verify_paths().cafile
     if default and Path(default).is_file():
         # OpenSSL's own default file is present, so the platform has a working trust store and
-        # there is nothing to fix. This is every from-source run, and the case this must not
-        # disturb -- a machine's store can carry CAs certifi's does not.
+        # there is nothing to fix. This is the case this must not disturb -- a machine's store
+        # can carry CAs certifi's does not.
         return
 
     try:
