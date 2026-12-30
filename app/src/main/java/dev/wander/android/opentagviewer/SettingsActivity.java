@@ -91,7 +91,9 @@ import dev.wander.android.opentagviewer.service.web.GithubRawUtilityFilesService
 import dev.wander.android.opentagviewer.service.web.sidestore.AnisetteServerSuggestion;
 import dev.wander.android.opentagviewer.ui.compat.WindowPaddingUtil;
 import dev.wander.android.opentagviewer.ui.settings.AmapApiKeyDialog;
+import dev.wander.android.opentagviewer.ui.settings.AppleWebMapDialog;
 import dev.wander.android.opentagviewer.ui.settings.HistoryRetentionRow;
+import dev.wander.android.opentagviewer.ui.settings.MapProviderAdapter;
 import dev.wander.android.opentagviewer.ui.settings.SharedMainSettingsManager;
 import dev.wander.android.opentagviewer.ui.extensions.AppAutoCompleteTextView;
 import dev.wander.android.opentagviewer.update.UpdateSettingsRow;
@@ -590,6 +592,8 @@ public class SettingsActivity extends AppCompatActivity {
             return this.getString(R.string.map_provider_amap);
         } else if ("osm".equals(provider)) {
             return this.getString(R.string.map_provider_osm);
+        } else if ("apple_web".equals(provider)) {
+            return this.getString(R.string.map_provider_apple_web);
         }
         return this.getString(R.string.map_provider_google);
     }
@@ -599,6 +603,7 @@ public class SettingsActivity extends AppCompatActivity {
         providerChoices.add(this.getString(R.string.map_provider_google));
         providerChoices.add(this.getString(R.string.map_provider_amap));
         providerChoices.add(this.getString(R.string.map_provider_osm));
+        providerChoices.add(this.getString(R.string.map_provider_apple_web));
 
         String currentProvider = this.currentSettings.getMapProvider();
         int currentOption = 0; // 默认Google Maps
@@ -606,6 +611,8 @@ public class SettingsActivity extends AppCompatActivity {
             currentOption = 1;
         } else if ("osm".equals(currentProvider)) {
             currentOption = 2;
+        } else if ("apple_web".equals(currentProvider)) {
+            currentOption = 3;
         }
 
         var builder = new MaterialAlertDialogBuilder(this)
@@ -617,7 +624,8 @@ public class SettingsActivity extends AppCompatActivity {
                     
                     if (checkedItemPosition != AdapterView.INVALID_POSITION) {
                         String selectedProvider = checkedItemPosition == 0 ? "google"
-                                : checkedItemPosition == 1 ? "amap" : "osm";
+                                : checkedItemPosition == 1 ? "amap"
+                                : checkedItemPosition == 2 ? "osm" : "apple_web";
                         Log.d(TAG, "Selected map provider: " + selectedProvider);
 
                         // AMap ships with no key: they are issued per developer account and
@@ -631,11 +639,17 @@ public class SettingsActivity extends AppCompatActivity {
                             return;
                         }
 
+                        if ("apple_web".equals(selectedProvider) && !selectedProvider.equals(currentProvider)) {
+                            AppleWebMapDialog.show(this, () -> this.updateMapProvider(selectedProvider), () -> {});
+                            return;
+                        }
+
                         this.updateMapProvider(selectedProvider);
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)
-                .setSingleChoiceItems(providerChoices.toArray(new CharSequence[0]), currentOption, null);
+                .setSingleChoiceItems(MapProviderAdapter.forThisPhone(
+                        this, MapProviderAdapter.DIALOG_ROW, providerChoices), currentOption, null);
         
         builder.show();
     }

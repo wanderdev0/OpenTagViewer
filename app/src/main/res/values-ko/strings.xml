@@ -486,4 +486,13 @@ Apple이 요청을 거부한 것뿐이라면 잠시 기다렸다가 다시 시�
     <string name="erase_all_data_confirm_message">이 휴대폰의 모든 태그가 키, 위치 기록, 가져온 원본 데이터, iCloud 연결과 함께 삭제됩니다. Apple 계정에서 로그아웃됩니다. 설정은 유지됩니다.\n\n이 작업은 되돌릴 수 없습니다. 파일에서 가져온 태그는 그 파일을 다시 가져와야만 돌아옵니다.\n\n이 작업으로 Apple 계정에서 이 앱이 제거되지는 않습니다. 제거는 Apple 기기에서 해야 합니다.</string>
     <string name="erase_all_data_confirm_button">지우기</string>
     <string name="error_erasing_data">이 휴대폰의 모든 데이터를 지우지 못해 로그인 상태가 유지됩니다. 태그는 그대로 있지만 iCloud 연결은 이미 삭제되었을 수 있습니다. 다시 시도하세요.</string>
+    <string name="map_provider_apple_web">iOS 지도 (실험적)</string>
+    <string name="map_provider_apple_web_no_webview">iOS 지도에는 Android System WebView가 필요하지만 이 휴대전화에 없거나 꺼져 있습니다. 대신 OpenStreetMap을 표시합니다.</string>
+    <string name="map_provider_needs_webview">Android System WebView 필요</string>
+    <string name="map_provider_apple_web_about">이 지도는 Apple 웹사이트를 사용합니다. Apple이 사이트를 변경하면 지도가 작동하지 않을 수 있습니다. 설정에서 언제든지 지도를 바꿀 수 있습니다.</string>
+    <string name="map_provider_apple_web_use">iOS 지도 사용</string>
+    <string name="map_provider_use_another">다른 지도 사용</string>
+    <string name="map_provider_apple_web_offline">오프라인 상태여서 iOS 지도를 불러올 수 없습니다.</string>
+    <string name="map_provider_apple_web_unreachable">Apple 지도 페이지가 현재 응답하지 않습니다.</string>
+    <string name="map_provider_apple_web_changed">iOS 지도가 현재 작동하지 않습니다. Apple이 페이지를 변경했을 수 있습니다.</string>
 </resources>

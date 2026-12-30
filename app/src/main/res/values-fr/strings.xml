@@ -486,4 +486,13 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="erase_all_data_confirm_message">Toutes les balises de ce téléphone sont supprimées, avec leurs clés et leur historique de localisation, ainsi que les importations dont elles proviennent et l’association iCloud. Vous êtes déconnecté de votre compte Apple. Vos réglages sont conservés.\n\nCette action est irréversible. Une balise importée depuis un fichier ne revient qu’en important à nouveau ce fichier.\n\nCela ne retire pas l’application de votre compte Apple. Cela doit se faire sur un appareil Apple.</string>
     <string name="erase_all_data_confirm_button">Effacer</string>
     <string name="error_erasing_data">Impossible de tout effacer sur ce téléphone, vous êtes donc toujours connecté. Vos balises sont toujours là, mais l’association iCloud a peut-être déjà été supprimée. Réessayez.</string>
+    <string name="map_provider_apple_web">iOS Plans (expérimental)</string>
+    <string name="map_provider_apple_web_no_webview">iOS Plans nécessite Android System WebView, absent ou désactivé sur ce téléphone. OpenStreetMap est affiché à la place.</string>
+    <string name="map_provider_needs_webview">Nécessite Android System WebView</string>
+    <string name="map_provider_apple_web_about">Cette carte utilise le site web d\'Apple. Si Apple le modifie, la carte peut cesser de fonctionner. Vous pouvez changer de carte à tout moment dans les paramètres.</string>
+    <string name="map_provider_apple_web_use">Utiliser iOS Plans</string>
+    <string name="map_provider_use_another">Utiliser une autre carte</string>
+    <string name="map_provider_apple_web_offline">Vous êtes hors ligne, iOS Plans ne peut donc pas se charger.</string>
+    <string name="map_provider_apple_web_unreachable">La page de cartes d\'Apple ne répond pas pour le moment.</string>
+    <string name="map_provider_apple_web_changed">iOS Plans ne fonctionne pas pour le moment. Apple a peut-être modifié sa page.</string>
 </resources>

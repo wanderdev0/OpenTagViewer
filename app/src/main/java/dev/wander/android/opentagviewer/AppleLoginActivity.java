@@ -80,6 +80,7 @@ import dev.wander.android.opentagviewer.ui.login.Apple2FACodeInputManager;
 import dev.wander.android.opentagviewer.ui.login.StepTransition;
 import dev.wander.android.opentagviewer.ui.login.StepTransition.Direction;
 import dev.wander.android.opentagviewer.ui.settings.AmapApiKeyDialog;
+import dev.wander.android.opentagviewer.ui.settings.AppleWebMapDialog;
 import dev.wander.android.opentagviewer.ui.settings.SharedMainSettingsManager;
 import dev.wander.android.opentagviewer.util.HowLongToWait;
 import dev.wander.android.opentagviewer.util.android.AppCryptographyUtil;
@@ -1477,6 +1478,16 @@ public class AppleLoginActivity extends AppCompatActivity {
             return;
         }
 
+        if ("apple_web".equals(newProvider) && !newProvider.equals(this.getUserSettings().getMapProvider())) {
+            AppleWebMapDialog.show(this, () -> this.storeMapProvider(newProvider),
+                    this.sharedMainSettingsManager::setupMapProviderField);
+            return;
+        }
+
+        this.storeMapProvider(newProvider);
+    }
+
+    private void storeMapProvider(final String newProvider) {
         this.getUserSettings().setMapProvider(newProvider);
         this.saveSettings();
         Log.i(TAG, "Updating app settings map provider to " + newProvider);

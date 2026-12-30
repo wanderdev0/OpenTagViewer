@@ -486,4 +486,13 @@
     <string name="erase_all_data_confirm_message">此手机上的所有标签将被删除，连同其密钥、位置记录、导入来源以及 iCloud 关联。你将退出 Apple 账户。你的设置会保留。\n\n此操作无法撤销。从文件导入的标签只有再次导入该文件才能恢复。\n\n这不会将此应用从你的 Apple 账户中移除。移除需要在 Apple 设备上进行。</string>
     <string name="erase_all_data_confirm_button">清除</string>
     <string name="error_erasing_data">无法清除此手机上的全部数据，因此你仍处于登录状态。你的标签仍在，但 iCloud 关联可能已被移除。请重试。</string>
+    <string name="map_provider_apple_web">iOS 地图（实验性）</string>
+    <string name="map_provider_apple_web_no_webview">iOS 地图需要 Android System WebView，但此手机上缺少该组件或已将其停用。因此改为显示 OpenStreetMap。</string>
+    <string name="map_provider_needs_webview">需要 Android System WebView</string>
+    <string name="map_provider_apple_web_about">此地图使用 Apple 的网站。如果 Apple 更改网站，地图可能无法使用。您可以随时在设置中切换地图。</string>
+    <string name="map_provider_apple_web_use">使用 iOS 地图</string>
+    <string name="map_provider_use_another">使用其他地图</string>
+    <string name="map_provider_apple_web_offline">您处于离线状态，无法加载 iOS 地图。</string>
+    <string name="map_provider_apple_web_unreachable">Apple 的地图页面目前没有响应。</string>
+    <string name="map_provider_apple_web_changed">iOS 地图目前无法使用。Apple 可能更改了页面。</string>
 </resources>

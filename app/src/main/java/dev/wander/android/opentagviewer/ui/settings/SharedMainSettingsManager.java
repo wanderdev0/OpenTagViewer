@@ -180,14 +180,17 @@ public class SharedMainSettingsManager {
         String[] providerLabels = new String[] {
                 this.context.getString(R.string.map_provider_google),
                 this.context.getString(R.string.map_provider_amap),
-                this.context.getString(R.string.map_provider_osm)
+                this.context.getString(R.string.map_provider_osm),
+                this.context.getString(R.string.map_provider_apple_web)
         };
 
-        mapProviderDropdown.setSimpleItems(providerLabels);
+        mapProviderDropdown.setAdapter(MapProviderAdapter.forThisPhone(
+                this.context, MapProviderAdapter.DROPDOWN_ROW, List.of(providerLabels)));
         this.setupCurrentMapProviderPretty();
 
         mapProviderDropdown.setOnItemClickListener((parent, view, position, id) -> {
-            final String selectedProvider = position == 1 ? "amap" : position == 2 ? "osm" : "google";
+            final String selectedProvider = position == 1 ? "amap" : position == 2 ? "osm"
+                    : position == 3 ? "apple_web" : "google";
             final String selectedLabel = parent.getItemAtPosition(position).toString();
             mapProviderDropdown.setText(selectedLabel, false);
             mapProviderDropdown.clearFocus();
@@ -206,6 +209,8 @@ public class SharedMainSettingsManager {
                 ? R.string.map_provider_amap
                 : "osm".equals(provider)
                 ? R.string.map_provider_osm
+                : "apple_web".equals(provider)
+                ? R.string.map_provider_apple_web
                 : R.string.map_provider_google;
         mapProviderDropdown.setText(this.context.getString(labelRes), false);
     }

@@ -170,6 +170,8 @@ wizard).
 | Android instrumented tests | `app/src/androidTest/java/` | Gradle / JUnit + emulator | provisioned for you |
 | Anisette tests | `app/src/androidTest/java/.../anisette/` | as above, **opt-in** except `ApplesRealLibraryOnThisDeviceTest` | yes, and network |
 | UI tests | `AppleLoginFlowTest`, `app/src/androidTest/java/.../ui/` | Espresso, on the managed device | provisioned for you |
+| iOS Maps without its page | `AppleWebMapProviderTest` | as above; no network, and a phone without a WebView | provisioned for you |
+| iOS Maps web page | `AppleWebMapProviderLiveTest` | as above, **opt-in**: `appleWebMapLiveTests=true` | yes, and network |
 | Wiki screenshots | `app/src/androidTest/java/.../ui/WikiScreenshots*Test` | as above, **opt-in** | a windowed emulator |
 | CoreADI from the real disk image | `MacCoreAdiRealImageTest` (JVM) | Gradle / JUnit, **opt-in**: set `COREADI_DMG` | no, but the 291 MB image |
 | Chaquopy bridge tests | `app/src/test/python/` | pytest | no |

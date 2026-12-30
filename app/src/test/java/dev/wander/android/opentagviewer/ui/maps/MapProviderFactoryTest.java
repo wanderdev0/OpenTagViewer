@@ -38,5 +38,7 @@ public class MapProviderFactoryTest {
                 MapProviderFactory.providerFor(MapProviderFactory.PROVIDER_AMAP, null));
         assertEquals(MapProviderFactory.PROVIDER_OSM,
                 MapProviderFactory.providerFor(MapProviderFactory.PROVIDER_OSM, null));
+        assertEquals(MapProviderFactory.PROVIDER_APPLE_WEB,
+                MapProviderFactory.providerFor(MapProviderFactory.PROVIDER_APPLE_WEB, null));
     }
 }

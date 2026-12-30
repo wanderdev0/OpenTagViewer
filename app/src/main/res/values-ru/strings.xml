@@ -486,4 +486,13 @@
     <string name="erase_all_data_confirm_message">Все метки на этом телефоне будут удалены вместе с ключами и историей местоположений, а также импорты, из которых они получены, и привязка iCloud. Вы выйдете из учётной записи Apple. Настройки сохранятся.\n\nЭто нельзя отменить. Метка, импортированная из файла, вернётся только при повторном импорте этого файла.\n\nЭто не удаляет приложение из вашей учётной записи Apple. Это нужно сделать на устройстве Apple.</string>
     <string name="erase_all_data_confirm_button">Стереть</string>
     <string name="error_erasing_data">Не удалось стереть всё на этом телефоне, поэтому вы по-прежнему в учётной записи. Ваши метки на месте, но привязка iCloud, возможно, уже удалена. Попробуйте ещё раз.</string>
+    <string name="map_provider_apple_web">iOS Карты (экспериментально)</string>
+    <string name="map_provider_apple_web_no_webview">Для iOS Карт нужен Android System WebView, но на этом телефоне он отсутствует или отключён. Вместо них показана карта OpenStreetMap.</string>
+    <string name="map_provider_needs_webview">Требуется Android System WebView</string>
+    <string name="map_provider_apple_web_about">Эта карта использует сайт Apple. Если Apple его изменит, карта может перестать работать. Сменить карту можно в любой момент в настройках.</string>
+    <string name="map_provider_apple_web_use">Использовать iOS Карты</string>
+    <string name="map_provider_use_another">Другая карта</string>
+    <string name="map_provider_apple_web_offline">Нет подключения к интернету, поэтому iOS Карты не загружаются.</string>
+    <string name="map_provider_apple_web_unreachable">Страница карт Apple сейчас не отвечает.</string>
+    <string name="map_provider_apple_web_changed">iOS Карты сейчас не работают. Возможно, Apple изменила страницу.</string>
 </resources>
