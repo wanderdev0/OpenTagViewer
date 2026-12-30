@@ -585,6 +585,15 @@ dependencies {
     // OpenStreetMap via osmdroid: no API key, direct dependency (unlike AMap, which is loaded
     // reflectively for licensing reasons this library has none of).
     implementation(libs.osmdroid.android)
+    // MapLibre draws the styles in assets/maplibre. No API key either. The OpenGL package, because
+    // the plain one needs Vulkan and not every phone this app supports has it.
+    implementation(libs.maplibre.android)
+    constraints {
+        implementation(libs.kotlinx.coroutines.core) {
+            version { strictly(libs.versions.coroutinesVersion.get()) }
+            because("Room 2.6.1's compiler cannot read the metadata of a newer one")
+        }
+    }
     implementation(libs.zip4j)
     implementation(libs.commons.csv)
 

@@ -40,6 +40,10 @@ emojiPicker = "1.6.0"
 cronetEmbedded = "143.7445.0"
 amapVersion = "9.8.3"
 osmdroidVersion = "6.1.20"
+maplibreVersion = "13.9.0"
+# MapLibre asks for 1.10.2, whose Kotlin metadata is version 2.1. The reader inside Room 2.6.1's
+# compiler stops at 2.0 and fails the build on it. 1.9.0 has 2.0; raise this together with Room.
+coroutinesVersion = "1.9.0"
 # Reads the AES-256 (WinZip) encryption the exporter locks bundles with. java.util.zip cannot
 # decrypt anything at all - not AES, not the legacy ZipCrypto.
 zip4j = "2.11.5"
@@ -93,6 +97,8 @@ androidx-emoji-views-helper = { group = "androidx.emoji2", name = "emoji2-views-
 androidx-emoji-picker = { group = "androidx.emoji2", name = "emoji2-emojipicker", version.ref = "emojiPicker" }
 amap-map3d = { group = "com.amap.api", name = "3dmap", version.ref = "amapVersion" }
 osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroidVersion" }
+maplibre-android = { group = "org.maplibre.gl", name = "android-sdk-opengl", version.ref = "maplibreVersion" }
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutinesVersion" }
 zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
 commons-csv = { group = "org.apache.commons", name = "commons-csv", version.ref = "commonsCsv" }
 

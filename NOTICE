@@ -75,3 +75,33 @@ What is derived, and where it lives: app/src/main/cpp/macadi/{macho,vm,core_adi}
 are a C++ port of its native/adi-core, and the provisioning requests and machine
 identity in anisette/MacProvisioning.java and anisette/MacIdentity.java follow its
 tools/machoadi. The full licence text is in app/src/main/cpp/macadi/NOTICE.md.
+
+--------------------------------------------------------------------------------
+
+Humanlike Maps (https://github.com/humanlike-co/humanlike-maps), version 1.1.2
+Licensed under the MIT License
+
+Copyright (c) 2026 Humanlike
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+What is derived, and where it lives: app/src/main/assets/maplibre/. The two map
+styles are its styles/cupertino-light.json and styles/cupertino-dark.json without
+their hill shading, which came from a second server, and the sprite files are the
+ones that go with them.
