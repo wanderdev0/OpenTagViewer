@@ -68,6 +68,15 @@ public final class RefreshPolicy {
         return shared;
     }
 
+    /** How often the map may fetch, and the most history one of its refreshes asks for. */
+    public static final long LOCATIONS_EVERY_MS = 60_000L;
+    public static final int LOCATIONS_HOURS_BACK = 24;
+
+    /** The one for locations, which the map and the home screen widget go by together. */
+    public static RefreshPolicy forLocations() {
+        return shared(LOCATIONS_EVERY_MS, LOCATIONS_HOURS_BACK);
+    }
+
     /** Forget the shared instance, so a test starts from "never fetched". */
     public static synchronized void resetShared() {
         shared = null;
@@ -101,7 +110,9 @@ public final class RefreshPolicy {
         if (fetchInProgress) {
             return Decision.FETCH_IN_PROGRESS;
         }
-        if (now < this.lastFetchAt + this.minIntervalMillis) {
+        // A last fetch still to come means the phone's clock was put back since. Waiting for it to
+        // catch up could take days, in which nothing would refresh and nothing would say why.
+        if (now >= this.lastFetchAt && now < this.lastFetchAt + this.minIntervalMillis) {
             return Decision.TOO_SOON;
         }
         return Decision.REFRESH;

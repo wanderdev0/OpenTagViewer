@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One tag to choose for a widget. The whole row is the checkbox. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:importantForAccessibility="noHideDescendants">
+
+        <TextView
+            android:id="@+id/map_widget_tag_emoji"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="22dp"
+            tools:ignore="SpUsage"
+            tools:text="🔑" />
+
+        <ImageView
+            android:id="@+id/map_widget_tag_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="3dp" />
+    </FrameLayout>
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/map_widget_tag_chosen"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/nunito_medium"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="16sp"
+        tools:text="Keys" />
+</LinearLayout>

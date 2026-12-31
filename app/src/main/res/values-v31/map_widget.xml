@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Android 12 the widget's panel takes the wallpaper's tint, as other widgets do. -->
+<resources>
+    <color name="map_widget_panel_light">@android:color/system_neutral1_50</color>
+    <color name="map_widget_panel_dark">@android:color/system_neutral1_900</color>
+    <dimen name="map_widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+</resources>

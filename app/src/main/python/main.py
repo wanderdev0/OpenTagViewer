@@ -36,6 +36,7 @@ from findmy.reports.twofactor import (
 
 import account_loop
 import identity as app_identity
+import report_limits
 
 
 class TwoFactorMethods(Enum):
@@ -1734,7 +1735,11 @@ def _keysForRange(accessory: StoredAccessory, start, end):
         print("No keys fall inside the requested range; nothing to fetch.")
         return []
 
-    max_keys = _MAX_KEYS_PER_REQUEST * _MAX_REQUESTS_PER_RANGE_FETCH
+    # Under the widget's cap, so that what is dropped is the oldest part and not the newest.
+    limits = report_limits.current()
+    max_requests = _MAX_REQUESTS_PER_RANGE_FETCH if limits is None else min(
+        _MAX_REQUESTS_PER_RANGE_FETCH, max(1, limits.remaining))
+    max_keys = _MAX_KEYS_PER_REQUEST * max_requests
     if len(indexed_keys) > max_keys:
         # keys_between yields ascending by index, so the tail is the most recent part of the
         # window - the part most likely to still hold reports Apple has not dropped.
@@ -1766,17 +1771,20 @@ def _fetchChunkAndAlign(account: AppleAccount, accessory: StoredAccessory, chunk
     keys = [key for _, key in chunk]
     found = None
 
-    for attempt in range(1, _RANGE_FETCH_ATTEMPTS + 1):
+    # The widget gets no second try: its run ends at the first failure.
+    attempts = _RANGE_FETCH_ATTEMPTS if report_limits.current() is None else 1
+
+    for attempt in range(1, attempts + 1):
         try:
             found = account.fetch_location_history(keys)
             break
         except Exception:
-            print(f"Request {attempt} of {_RANGE_FETCH_ATTEMPTS} for a chunk of "
+            print(f"Request {attempt} of {attempts} for a chunk of "
                   f"{len(keys)} keys failed: {traceback.format_exc()}")
-            if attempt < _RANGE_FETCH_ATTEMPTS:
+            if attempt < attempts:
                 time.sleep(_RANGE_FETCH_RETRY_DELAY_SECONDS)
     else:
-        raise _ChunkFetchError(f"all {_RANGE_FETCH_ATTEMPTS} attempts failed for a chunk of "
+        raise _ChunkFetchError(f"all {attempts} attempts failed for a chunk of "
                                f"{len(keys)} keys")
 
     reports = []
@@ -2002,7 +2010,7 @@ def getLastReports(
             try:
                 # Turns per request rather than per fetch, so the iCloud screen is not kept
                 # waiting for a whole key walk - see account_loop.
-                with account_loop.interleaving():
+                with account_loop.interleaving(), report_limits.listening() as heard:
                     fetched = _fetchReportsForAccessory(account, airtag, start_dt, now_dt)
                 reports = fetched.reports or []
             except Exception:
@@ -2096,6 +2104,8 @@ def getLastReports(
                 # "nothing new in the window asked for" - the ordinary state of a tag that
                 # reported an hour ago and has not moved.
                 "wideSearch": width_before > _ALIGNMENT_PROBE_THRESHOLD_INDICES,
+                # False when Apple only sent empty bodies, which end here as "no reports" too.
+                "appleAnswered": heard.anAnswer,
             }
 
         return _resultOrError(res, failures, num_items)
@@ -2141,7 +2151,7 @@ def getReports(
             width_before = _isAlignmentWide(airtag, start_dt, end_dt)
 
             try:
-                with account_loop.interleaving():
+                with account_loop.interleaving(), report_limits.listening() as heard:
                     reports = _fetchReportsInRange(account, airtag, start_dt, end_dt) or []
             except Exception:
                 failures += 1
@@ -2199,6 +2209,8 @@ def getReports(
                 # must not count that against it, or a tag updating happily every day slowly
                 # accrues strikes and starts being asked less often for no reason.
                 "wideSearch": width_before > _ALIGNMENT_PROBE_THRESHOLD_INDICES,
+                # False when Apple only sent empty bodies, which end here as "no reports" too.
+                "appleAnswered": heard.anAnswer,
             }
 
         return _resultOrError(res, failures, num_items)
@@ -2403,3 +2415,62 @@ def _withoutTheAlignmentRecords(accessories, refused, via, sourceUser, exportedA
     print(f"Exporting without the key alignment records, which were unusable: {refused}")
 
     return bundle, str(refused)
+
+
+def getReportsWithinLimits(
+        account: AppleAccount,
+        idToAccessoryData,
+        hoursBack: int,
+        wholeRange: bool,
+        maxRequests: int,
+        needsLocalAnisette: bool) -> dict[str, Any]:
+    """
+    The home screen widget's fetch: the same search, never a sign-in, at most `maxRequests` sent.
+
+    `wholeRange` searches every key in the window, as the history screen does. Otherwise this is
+    `getLastReports`, which one request usually answers.
+
+    Unlike the other two this never returns None. The widget has to know what happened, because a
+    refused session, an Apple that says "not now" and a phone without a network need three
+    different waits, and it has to know what was really sent, because that is what its daily
+    budget is charged with:
+
+      - "requestsSent": HTTP requests that left the phone for Apple's report endpoint
+      - "reason": None, or one of the reasons in `report_limits`
+      - "result": what `getLastReports` returns, or None. Can be set beside a reason, when part
+        of a range was fetched before it failed.
+    """
+    limits = report_limits.ReportLimits(maxRequests)
+
+    if not account_loop.takesTurnsPerRequest(account):
+        print("Not fetching: this account's requests cannot be limited")
+        return _limitedAnswer(limits, report_limits.UNKNOWN, None)
+    if needsLocalAnisette and not _usesLocalAnisette(account):
+        print("Not fetching: this session was signed in on this phone's own machine and would"
+              " present another one now")
+        return _limitedAnswer(limits, report_limits.WRONG_MACHINE, None)
+
+    with report_limits.within(limits):
+        if wholeRange:
+            now_ms = int(datetime.now(tz=timezone.utc).timestamp() * 1000)
+            result = getReports(
+                account, idToAccessoryData, now_ms - hoursBack * 60 * 60 * 1000, now_ms)
+        else:
+            result = getLastReports(account, idToAccessoryData, hoursBack)
+
+    reason = limits.stopped
+    if reason is None and result is None:
+        reason = report_limits.REQUEST_LIMIT if limits.reachedCap else report_limits.UNKNOWN
+    return _limitedAnswer(limits, reason, result)
+
+
+def _limitedAnswer(limits: report_limits.ReportLimits, reason: str | None,
+                   result: dict | None) -> dict[str, Any]:
+    print(f"Widget fetch: sent {limits.sent} of {limits.maxRequests} requests,"
+          f" reason={reason or 'ok'}")
+    return {"requestsSent": limits.sent, "reason": reason, "result": result}
+
+
+def _usesLocalAnisette(account: AppleAccount) -> bool:
+    inner = getattr(account, "_asyncacc", None)
+    return isinstance(getattr(inner, "_anisette", None), LocalAnisetteProvider)

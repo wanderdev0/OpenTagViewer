@@ -1,5 +1,7 @@
 package dev.wander.android.opentagviewer.python;
 
+import androidx.annotation.Nullable;
+
 import java.util.concurrent.Callable;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -42,6 +44,26 @@ public final class PythonLock {
      */
     public static <T> T holding(final Callable<T> work) throws Exception {
         LOCK.lock();
+        try {
+            return work.call();
+        } finally {
+            LOCK.unlock();
+        }
+    }
+
+    /**
+     * As {@link #holding}, but only if nobody else is in there now. Never waits.
+     *
+     * <p>For the widget. A caller that waits its turn here fetches what the one before it has just
+     * fetched, which is the map's fetch sent to Apple a second time.
+     *
+     * @return what the work returned, or null without doing it when the lock is taken
+     */
+    @Nullable
+    public static <T> T holdingIfFree(final Callable<T> work) throws Exception {
+        if (!LOCK.tryLock()) {
+            return null;
+        }
         try {
             return work.call();
         } finally {

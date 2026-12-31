@@ -9,8 +9,10 @@ import dev.wander.android.opentagviewer.db.datastore.UserAuthDataStore;
 import dev.wander.android.opentagviewer.db.datastore.UserCacheDataStore;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.service.NearbyScanService;
+import dev.wander.android.opentagviewer.ui.maps.OpenStreetMap;
 import dev.wander.android.opentagviewer.util.android.AppCryptographyUtil;
 import dev.wander.android.opentagviewer.util.rx.RxFlows;
+import dev.wander.android.opentagviewer.widget.MapWidgets;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.functions.Action;
 import io.reactivex.rxjava3.functions.Supplier;
@@ -36,16 +38,19 @@ public final class ThisPhonesTagData implements LocalDataEraser {
     private final Supplier<Completable> forgetTheICloudLink;
     private final Supplier<Completable> forgetTheMapPosition;
     private final Supplier<Completable> eraseTheDatabase;
+    private final Action forgetWhatTheHomeScreenShows;
     private final Action forgetWhatTheScanHolds;
 
     public ThisPhonesTagData(
             final Supplier<Completable> forgetTheICloudLink,
             final Supplier<Completable> forgetTheMapPosition,
             final Supplier<Completable> eraseTheDatabase,
+            final Action forgetWhatTheHomeScreenShows,
             final Action forgetWhatTheScanHolds) {
         this.forgetTheICloudLink = forgetTheICloudLink;
         this.forgetTheMapPosition = forgetTheMapPosition;
         this.eraseTheDatabase = eraseTheDatabase;
+        this.forgetWhatTheHomeScreenShows = forgetWhatTheHomeScreenShows;
         this.forgetWhatTheScanHolds = forgetWhatTheScanHolds;
     }
 
@@ -63,6 +68,12 @@ public final class ThisPhonesTagData implements LocalDataEraser {
                 userData::forgetLastCameraPosition,
                 beacons::eraseEverything,
                 () -> {
+                    // The home screen keeps the last picture it was given, and the tiles under it
+                    // are of the places the tags were.
+                    MapWidgets.everythingWasErased(app);
+                    OpenStreetMap.forgetTiles(app);
+                },
+                () -> {
                     // The addresses derived from each tag's keys, kept on disk so they are not
                     // derived again. The running scan retires them too when it restarts, but only
                     // if it has Bluetooth permission, and it may not be running at all.
@@ -77,7 +88,7 @@ public final class ThisPhonesTagData implements LocalDataEraser {
      * chaining the calls directly would start all of them at once, and start them even if nobody
      * ever subscribed. The first is deferred for the same reason.
      *
-     * <p>The background scan is restarted last, and only once the database is empty: it read the
+     * <p>The background scan is restarted after that, and only once the database is empty: it read the
      * tags when it started and keeps their keys until it stops, so before this it went on
      * listening for the erased tags, and alerting on them, until the process died.
      */
@@ -86,6 +97,10 @@ public final class ThisPhonesTagData implements LocalDataEraser {
         final Completable link = Completable.defer(this.forgetTheICloudLink);
         final Completable mapPosition = RxFlows.onlyAfter(link, this.forgetTheMapPosition);
         final Completable database = RxFlows.onlyAfter(mapPosition, this.eraseTheDatabase);
-        return database.andThen(Completable.fromAction(this.forgetWhatTheScanHolds));
+        return database.andThen(Completable.fromAction(this.forgetWhatTheScanHolds))
+                // Last, and whatever becomes of it: the real data is gone by now, and the user must
+                // not be told that it is not.
+                .andThen(Completable.fromAction(this.forgetWhatTheHomeScreenShows)
+                        .onErrorComplete());
     }
 }

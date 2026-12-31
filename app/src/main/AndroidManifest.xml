@@ -130,6 +130,38 @@
             </intent-filter>
         </receiver>
 
+        <!--
+            The home screen widget: a map with the tags on it. Not exported: the home screen and
+            the scheduler reach these through the system, which is allowed to.
+        -->
+        <receiver
+            android:name=".widget.MapWidgetProvider"
+            android:exported="false"
+            android:label="@string/map_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/map_widget_info" />
+        </receiver>
+        <service
+            android:name=".widget.MapWidgetJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- In a task of its own, so that Save leads back to the home screen and not into the app. -->
+        <activity
+            android:name=".widget.MapWidgetSettingsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="@string/map_widget_settings_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".service.NearbyScanService"
             android:exported="false"

@@ -13,6 +13,7 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -111,6 +112,7 @@ import dev.wander.android.opentagviewer.source.ExternalAccessory;
 import dev.wander.android.opentagviewer.source.ExtraSourcesSettings;
 import dev.wander.android.opentagviewer.source.ReportSources;
 import dev.wander.android.opentagviewer.python.AccessoryRequest;
+import dev.wander.android.opentagviewer.python.AccountRestore;
 import dev.wander.android.opentagviewer.python.FetchResult;
 import dev.wander.android.opentagviewer.python.icloud.ICloudFailures;
 import dev.wander.android.opentagviewer.python.AppDependencies;
@@ -176,9 +178,12 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     /** Start the iCloud flow once the account is restored. Sent by Setup's last step. */
     public static final String EXTRA_CONNECT_ICLOUD = "connectICloud";
 
+    /** Open the map on this tag. Sent by the left-behind notification and the widget. */
+    public static final String EXTRA_BEACON_ID = "beaconId";
+
     private static final int GOOGLE_LOGO_PADDING_BOTTOM_PX = 40;
 
-    private static final int HOURS_TO_GO_BACK_24H = 24;
+    private static final int HOURS_TO_GO_BACK_24H = RefreshPolicy.LOCATIONS_HOURS_BACK;
 
     /**
      * How far back to look for a tag nothing has ever searched for.
@@ -202,7 +207,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private static final int HOURS_TO_GO_BACK_FIRST_TIME = 24 * 7;
 
-    private static final long WAIT_BEFORE_REFETCH = 1000 * 60; // 1 MINUTE
+    private static final long WAIT_BEFORE_REFETCH = RefreshPolicy.LOCATIONS_EVERY_MS;
 
     /**
      * The zoom a tag opens at when the provider has no opinion.
@@ -387,8 +392,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private volatile boolean accountIsLinked = false;
 
-    private final RefreshPolicy refreshPolicy =
-            RefreshPolicy.shared(WAIT_BEFORE_REFETCH, HOURS_TO_GO_BACK_24H);
+    private final RefreshPolicy refreshPolicy = RefreshPolicy.forLocations();
 
     private TagListSwiperHelper tagListSwiperHelper = null;
 
@@ -423,6 +427,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
     /** The opening view came from the stored position, so marker auto-navigation must not stomp it. */
     private boolean openingCameraRestored;
+
+    /** The tag this screen was asked to open on, until it has. See {@link #EXTRA_BEACON_ID}. */
+    @Nullable
+    private String tagToOpenOn;
+    private boolean isOpenedOnATag;
+    /** Whether the positions kept on this phone have been read. Until then a tag may just be late. */
+    private boolean areStoredPositionsKnown;
 
     private int windowWidth = 0;
 
@@ -548,6 +559,11 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Not again for a rebuilt screen, whose user has moved the map since.
+        if (savedInstanceState == null) {
+            this.tagToOpenOn = this.getIntent().getStringExtra(EXTRA_BEACON_ID);
+            this.isOpenedOnATag = this.tagToOpenOn != null;
+        }
         OpenAirTagApplication app = (OpenAirTagApplication) this.getApplication();
         app.setupTheme();
 
@@ -628,6 +644,40 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
 
+
+    /** The map was already open when a tag was tapped somewhere else. */
+    @Override
+    protected void onNewIntent(final Intent intent) {
+        super.onNewIntent(intent);
+        this.tagToOpenOn = intent.getStringExtra(EXTRA_BEACON_ID);
+        this.isOpenedOnATag |= this.tagToOpenOn != null;
+        this.openOnTheTagAskedForIfReady();
+    }
+
+    /**
+     * Go to the tag this screen was asked to open on, once its pin and its card are both there.
+     *
+     * <p>Once, and then never again: the next refresh must not pull the map back to it.
+     */
+    private void openOnTheTagAskedForIfReady() {
+        final String beaconId = this.tagToOpenOn;
+        if (beaconId == null || this.mapProvider == null || !this.areStoredPositionsKnown) {
+            return;
+        }
+        if (!this.currentMarkers.containsKey(beaconId)
+                || !this.dynamicCardsForTag.containsKey(beaconId)) {
+            // It was removed, or was never seen. Given up on now: if it is found in an hour, the
+            // map must not jump there from whatever somebody is looking at then.
+            this.tagToOpenOn = null;
+            this.isOpenedOnATag = false;
+            return;
+        }
+        this.tagToOpenOn = null;
+        this.goToBeaconOnMap(beaconId, this.initialZoom());
+        // Posted, because a card that was only just added has no place on the screen yet.
+        this.findViewById(R.id.tags_scrollable_area).post(
+                () -> this.tagListSwiperHelper.navigateToCard(beaconId));
+    }
 
     /**
      * Manipulates the map once available.
@@ -1179,8 +1229,16 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         final Optional<UserMapCameraPosition> saved = this.lastCameraPositionOnLoad;
         if (saved.isPresent()) {
             final UserMapCameraPosition pos = saved.get();
-            this.mapProvider.moveCamera(pos.getLat(), pos.getLon(), pos.getZoom());
             this.openingCameraRestored = true;
+            // A tag somebody tapped wins over where the map was left and over where the phone is.
+            // The old view is still put back while that tag is loading, in case it is gone.
+            if (this.isOpenedOnATag && this.tagToOpenOn == null) {
+                return;
+            }
+            this.mapProvider.moveCamera(pos.getLat(), pos.getLon(), pos.getZoom());
+            if (this.isOpenedOnATag) {
+                return;
+            }
             // Then glide to where the phone is now, keeping the zoom the user left it at:
             // the remembered view is where they were, not necessarily where they are. No
             // permission or no fix leaves the restored view alone.
@@ -2031,11 +2089,8 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // so we no longer need to read userSettings.getAnisetteServerUrl() here.
         // Produce Anisette on this device where possible, rather than relaying every refresh
         // through a public Anisette server. Falls back to the configured server by itself.
-        final Observable<Object> asyncAppleService = PythonAuthService.restoreAccount(
-                    userAuth.get(),
-                    // Somebody is signed in here, so an unchosen mode keeps them on whatever
-                    // already works: switching would present Apple with a different machine.
-                    AppDependencies.anisette(this, this.userSettings, true))
+        final Observable<Object> asyncAppleService = AccountRestore.restore(
+                    this, this.userSettings, userAuth.get())
             .map(appleAccount -> {
                 this.appleService = PythonAppleService.setup(appleAccount);
 
@@ -2082,6 +2137,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         .observeOn(AndroidSchedulers.mainThread())
         .flatMap(allBeacons -> {
             // show the locations for all the devices that were already in the cache
+            this.areStoredPositionsKnown = true;
             this.showLastDeviceLocations();
             TagCardHelper.toggleRefreshLoadingAll(this.dynamicCardsForTag, true);
             return this.updateBeaconGeocodings().andThen(Observable.just(allBeacons));
@@ -2641,6 +2697,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             this.showBeaconOnMap(beacon, maybeLast.get());
         }
         this.updateBeaconCards();
+        this.openOnTheTagAskedForIfReady();
     }
 
     private synchronized void showBeaconOnMap(final BeaconInformation beacon, final BeaconLocationReport lastLocation) {

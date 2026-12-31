@@ -28,7 +28,7 @@ public final class UserAuthDataStore {
     public static final Preferences.Key<byte[]> KEYCHAIN_MEMBERSHIP =
             PreferencesKeys.byteArrayKey("keychain_membership");
 
-    public static RxDataStore<Preferences> getInstance(Context context) {
+    public static synchronized RxDataStore<Preferences> getInstance(Context context) {
         if (AUTH_DATA_STORE == null) {
             AUTH_DATA_STORE = new RxPreferenceDataStoreBuilder(context, AUTH_FILE_FLENAME)
                     .build();

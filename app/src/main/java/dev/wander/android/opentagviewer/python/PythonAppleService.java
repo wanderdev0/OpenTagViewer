@@ -2,6 +2,9 @@ package dev.wander.android.opentagviewer.python;
 
 import android.util.Log;
 
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
 import com.chaquo.python.Kwarg;
 import com.chaquo.python.PyObject;
 import com.chaquo.python.Python;
@@ -12,6 +15,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import dev.wander.android.opentagviewer.data.model.BeaconLocationReport;
 import io.reactivex.rxjava3.core.Observable;
@@ -38,15 +42,93 @@ public class PythonAppleService {
      * mode a few times accumulates them. See issue #133.
      */
     public static PythonAppleService setup(PythonAppleAccount account) {
-        final PythonAppleService previous = INSTANCE;
+        final PythonAppleService previous;
+        final PythonAppleService now = new PythonAppleService(account);
 
-        INSTANCE = new PythonAppleService(account);
-
-        if (previous != null && previous.account != account) {
-            closeQuietly(previous.account);
+        // Only the swap is guarded. Closing waits for PythonLock, which a fetch can hold for long.
+        synchronized (SWAPPING) {
+            previous = INSTANCE;
+            INSTANCE = now;
         }
 
-        return INSTANCE;
+        if (previous != null && previous.account != account) {
+            closing.accept(previous.account);
+        }
+
+        return now;
+    }
+
+    private static final Object SWAPPING = new Object();
+
+    /** Replaced in tests of who is signed in, which have no Python to close an account with. */
+    @VisibleForTesting
+    static Consumer<PythonAppleAccount> closing = PythonAppleService::closeQuietly;
+
+    /**
+     * Take this account only if there is none yet, for the widget.
+     *
+     * <p>The map may restore its own while the widget is restoring one. The map's then stays, and
+     * this one is closed.
+     */
+    public static PythonAppleService setupUnlessSignedIn(final PythonAppleAccount account) {
+        final PythonAppleService existing;
+        synchronized (SWAPPING) {
+            existing = INSTANCE;
+            if (existing == null) {
+                INSTANCE = new PythonAppleService(account);
+                return INSTANCE;
+            }
+        }
+        closing.accept(account);
+        return existing;
+    }
+
+    /**
+     * Let go of this account and close it, for somebody who signed out while it was being restored.
+     * An account that took its place in the meantime stays.
+     */
+    public static void forget(final PythonAppleAccount account) {
+        synchronized (SWAPPING) {
+            if (INSTANCE != null && INSTANCE.account == account) {
+                INSTANCE = null;
+            }
+        }
+        closing.accept(account);
+    }
+
+    /** Hears which tags Apple answered about in the app's own fetches. Not in the widget's. */
+    public interface AppleAnswered {
+        /** @param upToNow false for a day in the past, which says nothing about where a tag is */
+        void about(Set<String> beaconIds, boolean upToNow);
+    }
+
+    private static volatile AppleAnswered onAppleAnswered = (beaconIds, upToNow) -> { };
+
+    public static void setOnAppleAnswered(final AppleAnswered listener) {
+        onAppleAnswered = listener;
+    }
+
+    /** Never fails: the fetch it reports on is a good one, whatever the listener makes of it. */
+    static void tellAppleAnswered(final Set<String> beaconIds, final boolean upToNow) {
+        try {
+            if (!beaconIds.isEmpty()) {
+                onAppleAnswered.about(beaconIds, upToNow);
+            }
+        } catch (final RuntimeException e) {
+            Log.w(TAG, "Whoever wanted to know that Apple answered failed over it", e);
+        }
+    }
+
+    /** Those Apple said something about, reports or none. Empty bodies are not among them. */
+    private static Set<String> answeredAbout(final PyObject returned) {
+        final Set<String> answered = new HashSet<>();
+        for (final var each : returned.asMap().entrySet()) {
+            final PyObject said = each.getValue().asMap().get("appleAnswered");
+            if (said != null && said.toBoolean()) {
+                answered.add(each.getKey().toString());
+            }
+        }
+        return answered;
     }
 
     /**
@@ -56,11 +138,14 @@ public class PythonAppleService {
      * to call when there is none.
      */
     public static void forget() {
-        final PythonAppleService previous = INSTANCE;
-        INSTANCE = null;
+        final PythonAppleService previous;
+        synchronized (SWAPPING) {
+            previous = INSTANCE;
+            INSTANCE = null;
+        }
 
         if (previous != null) {
-            closeQuietly(previous.account);
+            closing.accept(previous.account);
         }
     }
 
@@ -165,6 +250,7 @@ public class PythonAppleService {
                     throw new PythonAppleFindMyException("Error while retrieving last reports for account via python!");
                 }
 
+                tellAppleAnswered(answeredAbout(returned), true);
                 return mapResults(returned);
             });
         }).subscribeOn(Schedulers.io());
@@ -198,9 +284,47 @@ public class PythonAppleService {
                     throw new PythonAppleFindMyException("Error while retrieving time ranged reports for account via python!");
                 }
 
+                tellAppleAnswered(answeredAbout(returned),
+                        endTimeUnixMS >= System.currentTimeMillis() - 60_000L);
                 return mapResults(returned);
             });
         }).subscribeOn(Schedulers.io());
+    }
+
+    /**
+     * One tag's reports for the widget: at most {@code maxRequests} sent, never a sign-in.
+     *
+     * <p>Blocks, and expects the caller to hold {@link PythonLock}: what it checks before the first
+     * request has to stay true until that request is out.
+     *
+     * @param wholeRange         search every key of the period, rather than back to the first answer
+     * @param needsLocalAnisette whether this session was signed in on this phone's own machine
+     * @return null when nobody is signed in any more
+     */
+    @Nullable
+    public LimitedFetch getReportsWithinLimits(
+            final AccessoryRequest request, final int hoursBack, final boolean wholeRange,
+            final int maxRequests, final boolean needsLocalAnisette) {
+        final PythonAppleAccount fetchWith = this.accountToFetchWith();
+        if (fetchWith == null) {
+            return null;
+        }
+
+        final Map<PyObject, PyObject> answer = Python.getInstance().getModule(MODULE_MAIN).callAttr(
+                "getReportsWithinLimits",
+                new Kwarg("account", fetchWith.getAccountObj()),
+                new Kwarg("idToAccessoryData", List.of(request)),
+                new Kwarg("hoursBack", hoursBack),
+                new Kwarg("wholeRange", wholeRange),
+                new Kwarg("maxRequests", maxRequests),
+                new Kwarg("needsLocalAnisette", needsLocalAnisette)).asMap();
+
+        final PyObject reason = answer.get("reason");
+        final PyObject result = answer.get("result");
+        return new LimitedFetch(
+                LimitedFetch.Reason.of(reason == null ? null : reason.toString()),
+                answer.get("requestsSent").toInt(),
+                result == null ? null : mapResults(result));
     }
 
     private static FetchResult emptyResult() {

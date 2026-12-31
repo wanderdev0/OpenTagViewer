@@ -183,7 +183,7 @@ wizard).
 
 ### Faking the world the screens sit in
 
-The Python doubles below get a session to restore. Three Java-side fakes get a *screen* to
+The Python doubles below get a session to restore. These Java-side fakes get a *screen* to
 render, and they exist because the managed device cannot provide what the real ones need.
 
 | Fake | Stands in for | Why the real one cannot run here |
@@ -191,9 +191,11 @@ render, and they exist because the managed device cannot provide what the real o
 | `FakeMapProvider` | `IMapProvider` | `aosp-atd` has no Play Services, so no real map initialises. It records what was drawn rather than drawing it, which is the more useful half: "there is a pin for this tag, at these coordinates" is a claim about the app's decision |
 | `FakeMapView` | the map surface | Only so a screenshot shows something. It draws a flat ground, a graticule and the pins, captioned as a fake — **nothing asserts on what it paints** |
 | `FakeGeocoder` | `AddressLookup` | The image has no geocoding backend, so `getFromLocation` returns empty for every point on earth — and the app's fallback for "no address" is to print the coordinates, so a missing geocoder is indistinguishable from an honest answer |
+| `PaintedTiles` | `TileSource` | The home screen widget draws OpenStreetMap's tiles. A test that downloaded them would be a bot on a server run on donations, and would fail without a network |
+| `AWidgetOnTheHomeScreen` | a launcher | The image has none. It binds a widget through Android's own service and reads the view a launcher would show, so a view type widgets may not use fails here. **Skipped, not failed, on an image without widget support**: check the count if you change the image |
 
 `AddressLookup` is an interface rather than a `Geocoder` subclass because `Geocoder` is final;
-`AppDependencies.replaceGeocoder` is the seam.
+`AppDependencies.replaceGeocoder` is the seam. The widget's is `AppDependencies.replaceMapTiles`.
 
 **`AMapWithTagsOnIt` is the fixture that arranges all of it.** Reaching a drawn map takes eight
 steps — a stored session, the Python double, a substituted provider, a geocoder, beacons with
@@ -217,12 +219,13 @@ Both were found by using the app. Every test of those paths replaced the Java se
 Java fake, which is right for testing screens and means the bridge code itself — the JSON it
 builds, the objects it converts, the reason strings it maps — had never run.
 
-So there are two doubles, and they sit **below** the code under test rather than in front of it:
+So there are doubles that sit **below** the code under test rather than in front of it:
 
 | Module | Replaces | So a test can |
 | --- | --- | --- |
 | `icloud_test_double` | the two functions in `exporter.icloud` that talk to Apple | drive sign-in, unlock, join, fetch, rename and close for real |
 | `apple_test_double` | `main.getAccount` and `main.accessoryFromJson` | have a stored session restore, so screens that wait on one will draw — and answer both fetch paths, so the map and the history screen both work |
+| `find_my_report_double` | nothing: it makes location reports | stand in for Apple's *server* instead, with reports that FindMy.py really decrypts. The desktop tests of the widget's request limits use the same ones |
 
 They live in the **debug source set**. Chaquopy compiles `src/<variant>/python` alongside
 `src/main/python`, so they are in the debug APK the instrumented tests run against and in no

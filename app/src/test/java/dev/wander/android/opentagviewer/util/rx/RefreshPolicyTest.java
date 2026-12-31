@@ -239,4 +239,18 @@ public class RefreshPolicyTest {
         assertTrue(this.decide(RefreshPolicy.shared(ONE_MINUTE, 24), NOW + ONE_MINUTE + 1)
                 .shouldRefresh());
     }
+
+    /** Set back by two days, the last fetch lies ahead, and "too soon" would last two days. */
+    @Test
+    public void aClockThatWasPutBackDoesNotStopTheRefreshes() {
+        final RefreshPolicy policy = this.policy();
+        policy.markFetched(NOW);
+        final long twoDaysBack = NOW - 48 * ONE_HOUR;
+
+        assertEquals(Decision.REFRESH, this.decide(policy, twoDaysBack));
+
+        policy.markFetched(twoDaysBack);
+        assertEquals("and from then on it counts as before",
+                Decision.TOO_SOON, this.decide(policy, twoDaysBack + 1));
+    }
 }

@@ -297,6 +297,13 @@ public final class AMapWithTagsOnIt {
         return this.scenario;
     }
 
+    /** The same, asked to open on one tag, as a tap on the widget or a notification does. */
+    public ActivityScenario<MapsActivity> openOn(final String beaconId) {
+        this.scenario = ActivityScenario.launch(new Intent(this.context, MapsActivity.class)
+                .putExtra(MapsActivity.EXTRA_BEACON_ID, beaconId));
+        return this.scenario;
+    }
+
     /**
      * Store an arrangement, as though the user had already dragged the device list into it.
      *

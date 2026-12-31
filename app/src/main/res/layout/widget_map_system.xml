@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget whose map follows the system: light by day, dark by night. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/map_widget_background"
+    android:clipToOutline="true"
+    tools:targetApi="31">
+
+    <include layout="@layout/widget_map_content" />
+</FrameLayout>

@@ -290,6 +290,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // `java.time` came with Android 8, and this app runs on 7. Without this the library declared
+        // below for exactly that is ignored, and every use of it on Android 7 is a
+        // NoClassDefFoundError: the history, the device list, and the check for tags whose fetch would
+        // be slow.
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
         viewBinding = true

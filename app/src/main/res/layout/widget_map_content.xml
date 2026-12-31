@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The map widget. Inflated by the home screen, which allows only a handful of view types and has
+    none of this app's theme: see values/map_widget.xml.
+
+    The heights of the status line and of a legend row are repeated in WidgetPlan, which has to
+    know them before anything is laid out.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/map_widget_map"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- fitXY: the picture is drawn at this size, and cropping it could cut off the credit. -->
+        <ImageView
+            android:id="@+id/map_widget_picture_day"
+            style="@style/MapWidgetByDay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:id="@+id/map_widget_picture_night"
+            style="@style/MapWidgetByNight"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/map_widget_refresh"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/map_widget_button"
+                android:contentDescription="@string/refresh"
+                android:scaleType="center"
+                android:src="@drawable/map_widget_refresh"
+                android:tint="@color/map_widget_text"
+                tools:ignore="UseAppTint" />
+
+            <ImageButton
+                android:id="@+id/map_widget_settings"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/map_widget_button"
+                android:contentDescription="@string/map_widget_settings_title"
+                android:scaleType="center"
+                android:src="@drawable/map_widget_settings"
+                android:tint="@color/map_widget_text"
+                tools:ignore="UseAppTint" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/map_widget_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/map_widget_panel"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <TextView
+            android:id="@+id/map_widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/map_widget_text"
+            tools:text="Updated 14:32" />
+
+        <LinearLayout
+            android:id="@+id/map_widget_legend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="4dp" />
+    </LinearLayout>
+</LinearLayout>

@@ -42,6 +42,12 @@ public class ThisPhonesTagDataTest {
                 this.step("link", failing),
                 this.step("map position", failing),
                 this.step("database", failing),
+                () -> {
+                    this.steps.add("home screen");
+                    if (failing.contains("home screen")) {
+                        throw new IllegalStateException("home screen failed");
+                    }
+                },
                 () -> this.steps.add("scan"));
     }
 
@@ -52,12 +58,20 @@ public class ThisPhonesTagDataTest {
         assertEquals(List.of(), this.steps);
     }
 
-    /** The link first, so no account read can refill an emptied database; the scan last. */
+    /** Everything that was asked for is gone by then, and is not to be reported as if it were not. */
     @Test
-    public void erasesInOrderAndRestartsTheScanLast() {
+    public void troubleWithTheHomeScreenDoesNotFailTheErase() {
+        this.eraser(Set.of("home screen")).eraseEverything().test().assertComplete();
+
+        assertEquals(List.of("link", "map position", "database", "scan", "home screen"), this.steps);
+    }
+
+    /** The link first, so no account read can refill an emptied database; the scan after it. */
+    @Test
+    public void erasesInOrderAndRestartsTheScanOnceItIsEmpty() {
         this.eraser(Set.of()).eraseEverything().test().assertComplete();
 
-        assertEquals(List.of("link", "map position", "database", "scan"), this.steps);
+        assertEquals(List.of("link", "map position", "database", "scan", "home screen"), this.steps);
     }
 
     /** A failed erase must leave the scan alone: the tags it is listening for are still there. */

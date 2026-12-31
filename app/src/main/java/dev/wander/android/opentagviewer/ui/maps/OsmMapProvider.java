@@ -8,7 +8,6 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 
-import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +27,6 @@ import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider;
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
-import org.osmdroid.config.Configuration;
 import org.osmdroid.views.CustomZoomButtonsController;
 
 /**
@@ -76,13 +74,7 @@ public class OsmMapProvider implements IMapProvider {
     public void initialize(Activity activity, int containerViewId, OnMapReadyCallback callback) {
         this.activity = activity;
 
-        // Required by OSM's tile usage policy (https://operations.osmfoundation.org/policies/tiles/):
-        // a User-Agent that identifies the app, and a place on disk for the tile cache rather
-        // than re-fetching what was already drawn a moment ago.
-        Configuration.getInstance().setUserAgentValue(activity.getPackageName());
-        File cacheDir = new File(activity.getCacheDir(), "osmdroid");
-        Configuration.getInstance().setOsmdroidBasePath(cacheDir);
-        Configuration.getInstance().setOsmdroidTileCache(new File(cacheDir, "tiles"));
+        OpenStreetMap.configure(activity);
 
         this.mapView = new MapView(activity);
         this.mapView.setTileSource(TileSourceFactory.MAPNIK);
@@ -144,7 +136,7 @@ public class OsmMapProvider implements IMapProvider {
 
         this.mapView.setTileSource(TileSourceFactory.MAPNIK);
         if (this.copyrightOverlay != null) {
-            this.copyrightOverlay.setCopyrightNotice("© OpenStreetMap contributors");
+            this.copyrightOverlay.setCopyrightNotice(OpenStreetMap.CREDIT);
         }
         this.mapView.invalidate();
     }

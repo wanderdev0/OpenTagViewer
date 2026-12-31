@@ -103,9 +103,24 @@ public final class AdiProvisioning {
      * @return true if provisioning ran, false if it was already done
      */
     public boolean provisionIfNeeded(long dsId) throws ProvisioningException {
-        final int loginCode = this.adi.getLoginCode(dsId);
-        if (loginCode == 0) {
+        return this.provisionIfNeeded(dsId, true);
+    }
+
+    /** As above, but fails instead of provisioning where {@code mayProvision} is false. */
+    boolean provisionIfNeeded(long dsId, boolean mayProvision) throws ProvisioningException {
+        if (!hasToProvision(this.adi.getLoginCode(dsId), mayProvision)) {
             Log.i(TAG, "already provisioned");
+            return false;
+        }
+
+        provision(dsId);
+        return true;
+    }
+
+    /** What the library's own answer means. Its files do not say: they can be there and be broken. */
+    static boolean hasToProvision(int loginCode, boolean mayProvision)
+            throws ProvisioningException {
+        if (loginCode == 0) {
             return false;
         }
         if (loginCode != AdiError.NOT_PROVISIONED) {
@@ -113,8 +128,10 @@ public final class AdiProvisioning {
                     AdiFunction.GET_LOGIN_CODE.appleName() + " failed: "
                     + AdiError.describe(loginCode));
         }
-
-        provision(dsId);
+        if (!mayProvision) {
+            throw new ProvisioningException("this machine has lost its provisioning, and may not"
+                    + " get a new one now");
+        }
         return true;
     }
 

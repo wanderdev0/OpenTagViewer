@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    updatePeriodMillis redraws from what is stored, so that "Today" starts over after midnight. It
+    never asks Apple anything: see MapWidgetProvider. Every three hours is enough for that, and each
+    time can start the whole app in the background.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:configure="dev.wander.android.opentagviewer.widget.MapWidgetSettingsActivity"
+    android:description="@string/map_widget_description"
+    android:initialLayout="@layout/widget_map_system"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:previewImage="@drawable/map_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="10800000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
+    tools:targetApi="31" />

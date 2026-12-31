@@ -32,6 +32,8 @@ import dev.wander.android.opentagviewer.service.web.AnisetteServerTesterService;
 import dev.wander.android.opentagviewer.util.android.AddressLookup;
 import dev.wander.android.opentagviewer.util.history.HistoryArchiveImporter;
 import dev.wander.android.opentagviewer.util.history.HistoryImporter;
+import dev.wander.android.opentagviewer.widget.OsmTiles;
+import dev.wander.android.opentagviewer.widget.TileSource;
 
 /**
  * What the sign-in screen depends on, in one place a test can replace.
@@ -205,6 +207,18 @@ public final class AppDependencies {
         historyPrunerFactory = context -> replacement;
     }
 
+    /** Where the home screen widget's map comes from. The real one downloads from OpenStreetMap. */
+    private static Function<Context, TileSource> mapTilesFactory = OsmTiles::new;
+
+    public static TileSource mapTiles(final Context context) {
+        return mapTilesFactory.apply(context);
+    }
+
+    @VisibleForTesting
+    public static void replaceMapTiles(final TileSource replacement) {
+        mapTilesFactory = context -> replacement;
+    }
+
     /**
      * Opens a conversation with iCloud on the signed-in account.
      *
@@ -360,5 +374,6 @@ public final class AppDependencies {
         geocoderFactory = (context, locale) ->
                 AddressLookup.through(new Geocoder(context, locale));
         historyPrunerFactory = LocationHistoryRetention::of;
+        mapTilesFactory = OsmTiles::new;
     }
 }

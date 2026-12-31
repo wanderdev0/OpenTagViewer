@@ -41,6 +41,8 @@ import weakref
 from contextlib import contextmanager
 from typing import Any, Awaitable, Callable, Coroutine, Iterator, TypeVar
 
+import report_limits
+
 _T = TypeVar("_T")
 
 # How long closing waits for cancelled calls to unwind, and then for the thread to stop. Both
@@ -294,6 +296,12 @@ def attach(account: Any) -> bool:
     return True
 
 
+def takesTurnsPerRequest(account: Any) -> bool:
+    """Whether this account's report requests go through the wrapper `report_limits` relies on."""
+    attached = getattr(account, "_evt_loop", None)
+    return isinstance(attached, AccountLoop) and attached._turnsPerRequest
+
+
 def _takeTurnsPerRequest(asyncAccount: Any, attached: AccountLoop) -> None:
     """
     Make each report request take the account's turn on its own.
@@ -318,7 +326,9 @@ def _takeTurnsPerRequest(asyncAccount: Any, attached: AccountLoop) -> None:
         return
 
     async def fetch_raw_reports(*args: Any, **kwargs: Any) -> Any:
-        return await attached.inTurn(lambda: original(*args, **kwargs))
+        # The widget's cap is applied inside the turn, where nothing else is using the account.
+        return await attached.inTurn(lambda: report_limits.apply(
+            asyncAccount, lambda: original(*args, **kwargs)))
 
     asyncAccount.fetch_raw_reports = fetch_raw_reports
     attached._turnsPerRequest = True

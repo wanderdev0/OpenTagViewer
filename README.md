@@ -39,6 +39,7 @@ This project is a relatively polished looking Android/Java UI-wrapper around the
 
 - View current "live" location of your AirTags (or other FindMy devices) **on Android**
 - Track & (automatically) save historical location history of your AirTags (a feature notably missing from the iOS FindMy apps!)
+- A home screen widget: your tags on a map, with today's or the week's path, in the size and map style you like
 - UI customisation options
 
 

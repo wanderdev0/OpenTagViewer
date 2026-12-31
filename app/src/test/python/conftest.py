@@ -23,6 +23,11 @@ RESOURCES = Path(__file__).resolve().parents[1] / "resources"
 # have to move together.
 SHARED_PYTHON = Path(__file__).resolve().parents[4] / "python"
 
+# The doubles the instrumented tests use, so that what they are given is proven here first. Last on
+# the path: nothing in there may stand in for one of the app's own modules.
+DEBUG_PYTHON = Path(__file__).resolve().parents[2] / "debug" / "python"
+
+sys.path.append(str(DEBUG_PYTHON))
 sys.path.insert(0, str(APP_PYTHON))
 sys.path.insert(0, str(SHARED_PYTHON))
 

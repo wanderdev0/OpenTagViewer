@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The home screen widget's colours, and which of its two pictures is shown.
+
+    **The home screen inflates the widget, in the system's light or dark mode.** So a widget that
+    follows the system carries both pictures, and these styles, with their other halves in
+    values-night, show one of them. That is right the moment the theme changes, with nothing of
+    this app running. The app's own dark theme setting does not reach a home screen.
+
+    No theme attributes in anything the widget uses: they would be looked up in the launcher's
+    theme, which does not have ours.
+-->
+<resources>
+    <color name="map_widget_panel_light">#F5FAFB</color>
+    <color name="map_widget_panel_dark">#161D1D</color>
+    <color name="map_widget_text_light">#161D1D</color>
+    <color name="map_widget_text_dark">#E6EDED</color>
+
+    <color name="map_widget_panel">@color/map_widget_panel_light</color>
+    <color name="map_widget_text">@color/map_widget_text_light</color>
+
+    <dimen name="map_widget_radius">16dp</dimen>
+
+    <style name="MapWidgetByDay">
+        <item name="android:visibility">visible</item>
+    </style>
+
+    <style name="MapWidgetByNight">
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

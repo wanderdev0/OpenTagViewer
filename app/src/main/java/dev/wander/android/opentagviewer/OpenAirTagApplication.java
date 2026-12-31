@@ -20,6 +20,7 @@ import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
 import dev.wander.android.opentagviewer.db.room.OpenTagViewerDatabase;
 import dev.wander.android.opentagviewer.service.NearbyScanService;
 import dev.wander.android.opentagviewer.util.rx.UndeliverableErrors;
+import dev.wander.android.opentagviewer.widget.MapWidgetTriggers;
 import io.reactivex.rxjava3.plugins.RxJavaPlugins;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
@@ -59,6 +60,7 @@ public class OpenAirTagApplication extends Application {
         this.setupSystemColors();
         this.resumeBackgroundScanIfEnabled();
         this.deleteHistoryOlderThanChosen();
+        MapWidgetTriggers.start(this);
     }
 
     private boolean isTheAppleLibraryProbe() {

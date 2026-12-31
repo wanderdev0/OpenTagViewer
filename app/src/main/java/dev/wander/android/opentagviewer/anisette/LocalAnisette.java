@@ -325,7 +325,7 @@ public final class LocalAnisette implements AnisetteSource {
         final AdiLibrary library = guard.around(() -> openAndInitialise(
                 libraryDir, provisioningDir, deviceIdentity.adiIdentifier()));
         new AdiProvisioning(deviceIdentity, library)
-                .provisionIfNeeded(AdiProvisioning.ANONYMOUS_DS_ID);
+                .provisionIfNeeded(AdiProvisioning.ANONYMOUS_DS_ID, this.mayProvision);
 
         // Returned rather than assigned: LoadedOnce caches only on success, so a throw above
         // leaves nothing behind and the next caller tries again. A half-initialised library in
@@ -423,6 +423,10 @@ public final class LocalAnisette implements AnisetteSource {
                     serialFrom(preferences), hardware);
         }
 
+        if (!this.mayProvision) {
+            // A drawn one would be kept, and would be a new machine at the next sign-in.
+            throw new IllegalStateException("this phone has no machine identity to use again");
+        }
         final AdiDeviceIdentity fresh = AdiDeviceIdentity.generate();
         preferences.edit()
                 .putString(KEY_DEVICE_ID, fresh.uniqueDeviceIdentifier())
@@ -584,6 +588,15 @@ public final class LocalAnisette implements AnisetteSource {
         SessionProvenance.of(this.context).recordAndroidSession(establishedLocally);
         Log.i(TAG, "session established with " + (establishedLocally ? "local" : "remote")
                 + " Anisette");
+    }
+
+    private boolean mayProvision = true;
+
+    /** {@inheritDoc} */
+    @Override
+    public synchronized AnisetteSource withoutProvisioning() {
+        this.mayProvision = false;
+        return this;
     }
 
     /** Whether the stored session was established with local Anisette. */

@@ -225,7 +225,7 @@ public abstract class OpenTagViewerDatabase extends RoomDatabase {
      */
     public static final String DATABASE_NAME = "opentagviewer-db";
 
-    public static OpenTagViewerDatabase getInstance(Context context) {
+    public static synchronized OpenTagViewerDatabase getInstance(Context context) {
         // Singleton pattern for single-process apps: https://developer.android.com/training/data-storage/room#java
 
         if (INSTANCE == null) {

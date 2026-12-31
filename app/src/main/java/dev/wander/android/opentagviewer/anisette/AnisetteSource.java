@@ -51,6 +51,18 @@ public interface AnisetteSource {
     boolean wasSessionEstablishedLocally();
 
     /**
+     * This, but never registering a machine with Apple: from here on {@link #ensureReady} is false
+     * where it would have had to.
+     *
+     * <p>For the widget. A lost or damaged store would otherwise get a new machine from a refresh
+     * nobody is watching, for a session that does not know it. {@link EmulatedMacAnisette} never
+     * provisions for a stored session, so there is nothing to change by default.
+     */
+    default AnisetteSource withoutProvisioning() {
+        return this;
+    }
+
+    /**
      * The machine this install claims to be, as FindMy.py's {@code DeviceIdentity} mapping.
      *
      * <p><b>Answerable when nothing else here is.</b> Every other method on this interface

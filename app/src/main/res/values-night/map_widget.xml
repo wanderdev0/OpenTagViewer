@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/map_widget.xml. -->
+<resources>
+    <color name="map_widget_panel">@color/map_widget_panel_dark</color>
+    <color name="map_widget_text">@color/map_widget_text_dark</color>
+
+    <style name="MapWidgetByDay">
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="MapWidgetByNight">
+        <item name="android:visibility">visible</item>
+    </style>
+</resources>

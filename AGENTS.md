@@ -928,6 +928,55 @@ frozen ones. **On Windows the pin alone does not remove these roots**: Python al
 ROOT store, which can hold both. What refuses the compromised intermediates there is the interpreter's
 denylist, which is why the version check above is not optional.
 
+### 26. The widget asks Apple less than the app may, and never signs in
+
+A home screen widget fetches with nobody watching, for as long as it is placed. The app's own
+fetches are not safe to run that way. Measured against a fake Apple before the widget was written:
+
+- **A 401 makes FindMy.py sign in again with the stored password**, once per tag, every time. With a
+  session Apple has ended, four tags refreshed hourly would be 96 password attempts a day.
+- **After an empty 200 it asks five more times**, over 30 seconds, and then reports success.
+- **A tag silent for weeks costs a request per three days of silence**, and one that was never
+  aligned cost 179 in one call. Nothing in FindMy.py caps that.
+
+So the widget has its own way to Apple, and only its refresh button and its opt-in job take it:
+
+| Rule | Where |
+| --- | --- |
+| At most 3 requests a tag, counted as they leave, retries included. Only the report address, so no sign-in can get out | `report_limits.py` |
+| 5 minutes between runs, 20 requests a run, 100 a day, 70 of them for the job. A pause of 1, 4, then 24 hours after Apple declines. None at all after a refused session until the app has worked again. On disk before the session is opened | `AppleRequestGate` |
+| The first failure ends the run, unless it is this phone's own with that one tag and nothing was sent. Not beside the open map or another fetch, not after a sign-out | `RefreshRun` |
+| Only tags with an alignment from the last 7 days. Only on the machine that signed the session in, and never registering a new one | `MapWidgetRefresh`, `AnisetteSource.withoutProvisioning` |
+
+What to keep:
+
+- **Everything else about the widget draws from the database.** Placing, resizing, a restart, a theme
+  change, the settings screen and its preview send Apple nothing. Android and launchers repeat
+  `onUpdate` and `onAppWidgetOptionsChanged` as they please, so a fetch from either is a fetch
+  nobody decided on.
+- **Count at the socket.** `test_widget_report_limits.py` runs the pinned FindMy.py against a real
+  HTTP server, because the retry and the sign-in are inside FindMy.py. A pin move (rule 14) that
+  changes either fails there. The guard fails closed: if it cannot be put in place, nothing is sent.
+- **Do not widen it because a tag looks stale.** Its last position and time are shown, and opening the
+  app updates it with somebody there to see what Apple says.
+- **After Apple ends a session the widget and the app take turns.** The widget stops. The app, when
+  opened, silently signs in with the stored password, which lets the widget go on, but it does not
+  save the renewed session. So the next process starts from the old one, and the widget is refused
+  again: one request, then it stops. That repeats until somebody signs out and in, which is why the
+  widget asks for exactly that and not for "open the app".
+- **"Updated" is about the widget it stands on**: the oldest of its tags' last real answers. A fetch
+  that Apple only sent empty bodies to is not one, though everything else treats it as success. See
+  `appleAnswered` in `main.py`.
+- **There is one thread for the jobs.** RxJava does not pass a `LinkageError` on, and a
+  `blockingFirst()` on such a stream never returns, so every wait goes through `Patient`. Without it
+  and without desugaring, the first tap on Android 7 would have taken that thread for good.
+- **Signed out, a widget shows nothing**, as the app does. "Erase all data" also deletes the map
+  tiles, which show where the tags were.
+- **Map tiles are a different server with its own rule.** OpenStreetMap allows fetching what somebody
+  is looking at, not what a background job thinks they might. Only a tap, a resize, the settings
+  screen and leaving the app download (`Tiles.Use`). Everything else steps back to the closest view
+  whose tiles are here (`Framing.stored`).
+
 ---
 
 ## Building and testing
