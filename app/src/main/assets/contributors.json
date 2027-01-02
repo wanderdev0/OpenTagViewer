@@ -4,7 +4,7 @@
       "login": "wanderdev0",
       "profileUrl": "https://github.com/wanderdev0",
       "avatar": "wanderdev0.png",
-      "commits": 787
+      "commits": 792
     },
     {
       "login": "ubrt",
@@ -43,6 +43,12 @@
       "commits": 3
     },
     {
+      "login": "tuliocll",
+      "profileUrl": "https://github.com/tuliocll",
+      "avatar": "tuliocll.png",
+      "commits": 1
+    },
+    {
       "login": "hamza-lzr",
       "profileUrl": "https://github.com/hamza-lzr",
       "avatar": "hamza-lzr.png",
@@ -67,10 +73,22 @@
       "commits": 4
     },
     {
+      "login": "DroidThug",
+      "profileUrl": "https://github.com/DroidThug",
+      "avatar": "droidthug.png",
+      "commits": 1
+    },
+    {
       "login": "Beehtrix",
       "profileUrl": "https://github.com/Beehtrix",
       "avatar": "beehtrix.png",
       "commits": 3
+    },
+    {
+      "login": "IvanChanPing",
+      "profileUrl": "https://github.com/IvanChanPing",
+      "avatar": "ivanchanping.png",
+      "commits": 1
     },
     {
       "login": "NaoCoding",
