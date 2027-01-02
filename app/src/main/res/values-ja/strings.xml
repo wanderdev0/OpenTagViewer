@@ -33,9 +33,8 @@
     <string name="login_failed_x">ログイン失敗: %1$s</string>
     <string name="email_or_phone_number">メールアドレス または 電話番号</string>
     <string name="password">パスワード</string>
-    <string name="apple_account">Apple アカウント</string>
     <string name="login">ログイン</string>
-    <string name="welcome">ようこそ!</string>
+    <string name="welcome">ようこそ</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
     <string name="auth_by_trusted_device">信頼されたデバイス</string>
     <string name="choose_your_server">サーバーを選択してください。</string>
@@ -488,5 +487,11 @@ Appleが要求を拒否しただけなら、少し待ってからもう一度お
     <string name="login_failed_no_find_my_token">Apple へのサインインはできましたが、リモートサーバー経由のサインインではタグの位置情報を読み込めません。代わりにこの端末からサインインしてください。</string>
     <string name="login_sign_in_from_this_phone">この端末からサインイン</string>
     <string name="login_failed_no_find_my_token_local">Apple へのサインインはできましたが、このサインインには「探す」へのアクセスが与えられなかったため、タグの位置情報を読み込めません。ログを添えて報告してください。</string>
+    <string name="login_setup_subtitle">OpenTagViewer をセットアップ</string>
+    <string name="login_sign_in_title">サインイン</string>
+    <string name="login_sign_in_subtitle">Apple Account を使用します</string>
+    <string name="login_continue">続ける</string>
+    <string name="login_back">戻る</string>
+    <string name="login_server_connected">接続しました</string>
     <string name="lang_pt_br">ポルトガル語 ブラジル (Português)</string>
 </resources>

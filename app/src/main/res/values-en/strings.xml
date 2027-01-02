@@ -31,9 +31,8 @@
     <string name="login_failed_x">Login failed: %1$s</string>
     <string name="email_or_phone_number">Email or Phone Number</string>
     <string name="password">Password</string>
-    <string name="apple_account">Apple Account</string>
     <string name="login">Login</string>
-    <string name="welcome">Welcome !</string>
+    <string name="welcome">Welcome</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
     <string name="auth_by_trusted_device">Trusted Device</string>
     <string name="choose_your_server">Choose your Server</string>
@@ -488,5 +487,11 @@ If Apple simply refused the request, waiting and trying again is worth doing fir
     <string name="login_failed_no_find_my_token">Apple signed you in, but a sign-in through a remote server can\'t load your tags\' locations. Sign in from this phone instead.</string>
     <string name="login_sign_in_from_this_phone">Sign in from this phone</string>
     <string name="login_failed_no_find_my_token_local">Apple signed you in, but didn\'t give this sign-in access to Find My, so your tags\' locations can\'t be loaded. Please report this with a log.</string>
+    <string name="login_setup_subtitle">Set up OpenTagViewer</string>
+    <string name="login_sign_in_title">Sign in</string>
+    <string name="login_sign_in_subtitle">Use your Apple account</string>
+    <string name="login_continue">Continue</string>
+    <string name="login_back">Back</string>
+    <string name="login_server_connected">Connected</string>
     <string name="lang_pt_br">Portuguese, Brazil (Português)</string>
 </resources>

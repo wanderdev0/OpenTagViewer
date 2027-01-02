@@ -208,7 +208,15 @@
         <activity
             android:name=".OnboardingActivity"
             android:exported="false"
-            android:theme="@style/Theme.OpenTagViewer.GenericGreyishActivity" />
+            android:screenOrientation="behind"
+            android:theme="@style/Theme.OpenTagViewer.SignInWindow" />
+
+        <!-- AppleLoginActivity over the map, which stays in view and keeps its orientation. -->
+        <activity
+            android:name=".SignInWindowActivity"
+            android:exported="false"
+            android:screenOrientation="behind"
+            android:theme="@style/Theme.OpenTagViewer.SignInWindow" />
         <activity
             android:name=".SettingsActivity"
             android:exported="false"

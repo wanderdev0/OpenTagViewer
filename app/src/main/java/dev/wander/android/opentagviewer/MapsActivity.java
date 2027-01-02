@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat;
 
 
 import android.bluetooth.le.ScanSettings;
+import android.content.Context;
 import android.content.Intent;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
@@ -34,6 +35,7 @@ import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
@@ -160,6 +162,7 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import io.reactivex.rxjava3.subjects.PublishSubject;
 import lombok.Data;
 import android.graphics.Bitmap;
 
@@ -175,6 +178,50 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
     /** Start the iCloud flow once the account is restored. Sent by Setup's last step. */
     public static final String EXTRA_CONNECT_ICLOUD = "connectICloud";
+
+    /** Nobody is signed in: open as a bare map, with {@link SignInWindowActivity} over it. */
+    private static final String EXTRA_SIGN_IN = "signIn";
+
+    private static final String STATE_SIGNING_IN = "signingIn";
+
+    /** Another map was chosen in the window. This screen is paused then, so it has to be told. */
+    private static final PublishSubject<Boolean> PROVIDER_CHOSEN = PublishSubject.create();
+
+    /**
+     * Whether the sign-in window is up. Until it closes this screen is only a map: no controls,
+     * no questions about permissions, and nothing about where it was looking is remembered.
+     */
+    private boolean signingIn = false;
+
+    private Disposable providerChosen;
+
+    /** The sign-in window is about to draw. */
+    private static final PublishSubject<Boolean> WINDOW_READY = PublishSubject.create();
+
+    /** Longest the map waits for the window, so that a slow start still ends. */
+    private static final long WAIT_FOR_WINDOW_MS = 1000;
+
+    private Disposable windowReady;
+
+    /** The map with nobody signed in yet. */
+    public static Intent toSignIn(final Context context) {
+        return new Intent(context, MapsActivity.class).putExtra(EXTRA_SIGN_IN, true);
+    }
+
+    /** Back to the map under the sign-in window, or to a new one if there is none. */
+    public static Intent afterSignIn(final Context context) {
+        return new Intent(context, MapsActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
+    public static void signInWindowIsReady() {
+        WINDOW_READY.onNext(true);
+    }
+
+    /** Call once the choice is stored: the map under the window is rebuilt from the settings. */
+    public static void showChosenProvider() {
+        PROVIDER_CHOSEN.onNext(true);
+    }
 
     private static final int GOOGLE_LOGO_PADDING_BOTTOM_PX = 40;
 
@@ -604,7 +651,23 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
                 this.applyOpeningCameraIfReady();
             }, error -> Log.e(TAG, "Failed to get last camera position!", error));
 
-        this.handleAuthAndShowDevices();
+        this.signingIn = savedInstanceState == null
+                ? this.getIntent().getBooleanExtra(EXTRA_SIGN_IN, false)
+                : savedInstanceState.getBoolean(STATE_SIGNING_IN, false);
+        if (this.signingIn) {
+            this.showTheControls(false);
+            this.providerChosen = PROVIDER_CHOSEN.observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(chosen -> this.recreate());
+            // Rebuilt under it, for another map or language, the window is already there.
+            if (savedInstanceState == null) {
+                this.appearTogetherWithTheWindow();
+                // With the reason and the address, when a session stopped working.
+                this.startActivity(new Intent(this, SignInWindowActivity.class)
+                        .putExtras(this.getIntent()));
+            }
+        } else {
+            this.handleAuthAndShowDevices();
+        }
 
         this.windowWidth = this.getResources().getDisplayMetrics().widthPixels;
 
@@ -654,11 +717,68 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         mapProvider.setMapStyle(this.getPreferredMapStyle());
 
-        this.enableMyLocation(false);
+        if (!this.signingIn) {
+            this.enableMyLocation(false);
+        }
         this.applyOpeningCameraIfReady();
 
         // 地图准备好后，刷新一次当前显示的信标位置
         this.showLastDeviceLocations();
+    }
+
+    /**
+     * Android's splash screen ends when this screen first draws. Drawn before the window over it is
+     * built, that shows an empty map first and the window some time later.
+     */
+    private void appearTogetherWithTheWindow() {
+        final View screen = this.binding.getRoot();
+        final ViewTreeObserver.OnPreDrawListener notYet = () -> false;
+        screen.getViewTreeObserver().addOnPreDrawListener(notYet);
+        this.windowReady = WINDOW_READY.take(1)
+                .timeout(WAIT_FOR_WINDOW_MS, TimeUnit.MILLISECONDS, Observable.just(false))
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(ready -> {
+                    screen.getViewTreeObserver().removeOnPreDrawListener(notYet);
+                    screen.invalidate();
+                });
+    }
+
+    private void showTheControls(final boolean show) {
+        this.findViewById(R.id.more_dropdown_top_right).setVisibility(show ? VISIBLE : INVISIBLE);
+        this.findViewById(R.id.buttons_bottom_right).setVisibility(show ? VISIBLE : INVISIBLE);
+    }
+
+    /** Somebody signed in, and this is the map they were doing it over. See {@link #afterSignIn}. */
+    @Override
+    protected void onNewIntent(final Intent intent) {
+        super.onNewIntent(intent);
+        this.setIntent(intent);
+
+        if (!this.signingIn) {
+            // Over a map that still belonged to the session before: nothing of it may stay.
+            this.recreate();
+            return;
+        }
+
+        this.signingIn = false;
+        this.providerChosen.dispose();
+        this.userSettings = this.userSettingsRepo.getUserSettings();
+        this.showTheControls(true);
+
+        // The same map, asked again: where the phone is may only just have been allowed. A map
+        // that is not ready yet does both by itself when it is.
+        this.openingCameraApplied = false;
+        if (this.mapProvider != null) {
+            this.enableMyLocation(false);
+            this.applyOpeningCameraIfReady();
+        }
+        this.handleAuthAndShowDevices();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull final Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_SIGNING_IN, this.signingIn);
     }
 
     @Override
@@ -672,7 +792,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
             // Not when leaving for the sign-in screen: that is a sign-out, possibly one that has
             // just erased this position along with everything else, and writing it back here
             // would undo that.
-            if (pos != null && !this.leavingForSignIn) {
+            if (pos != null && !this.leavingForSignIn && !this.signingIn) {
                 var async = this.userDataRepository.storeLastCameraPosition(
                         UserMapCameraPosition.builder()
                                 .zoom(pos.getZoom())
@@ -695,7 +815,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         // IMapProvider with a default no-op, so a provider that needs it overrides and one that
         // does not says nothing. See rule 7 - this was three instanceof chains, and every new
         // provider grew a fourth arm on each of them.
-        if (this.mapProvider != null) {
+        //
+        // Not under the sign-in window, where the map is still in view.
+        if (this.mapProvider != null && !this.signingIn) {
             this.mapProvider.onPause();
         }
     }
@@ -712,7 +834,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
 
         this.userSettings = this.userSettingsRepo.getUserSettings();
         // Opt-in, and at most once a day; see UpdateOffer.
-        this.updateOffer.onResume();
+        if (!this.signingIn) {
+            this.updateOffer.onResume();
+        }
         if (this.mapProvider != null) {
             this.mapProvider.setMapStyle(this.getPreferredMapStyle());
         }
@@ -775,6 +899,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
      */
     private void startWatchingForNearbyTags() {
         this.stopWatchingForNearbyTags();
+        if (this.signingIn) {
+            return;
+        }
 
         // Asked for here rather than left to the ring button: this scan is what feeds the
         // battery/audible badge on every card, so it wants to be running as soon as the screen
@@ -958,6 +1085,12 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (this.providerChosen != null) {
+            this.providerChosen.dispose();
+        }
+        if (this.windowReady != null) {
+            this.windowReady.dispose();
+        }
         if (this.updateOffer != null) {
             this.updateOffer.onDestroy();
         }
@@ -1243,7 +1376,9 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         if ("de".equals(appLocale.getLanguage())) {
             this.mapProvider.moveCamera(50.96, 10.42, 5.5f);
         } else {
-            this.mapProvider.moveCamera(30.0, 10.0, 2.5f);
+            // In the provider's own scale, or OpenStreetMap shows the planet tiled after all.
+            this.mapProvider.moveCamera(30.0, 10.0,
+                    2.5f + this.initialZoom() - CAMERA_ON_MAP_INITIAL_ZOOM);
         }
     }
 
@@ -2926,13 +3061,13 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
     }
 
     private void sendToLogin() {
-        Intent intent = new Intent(this, AppleLoginActivity.class);
+        Intent intent = toSignIn(this);
         startActivity(intent);
     }
 
     /** As above, but for somebody who did not choose to be signed out. */
     private void sendToLoginBecauseTheSessionExpired(final String email) {
-        Intent intent = new Intent(this, AppleLoginActivity.class);
+        Intent intent = toSignIn(this);
         intent.putExtra(AppleLoginActivity.EXTRA_SESSION_EXPIRED, true);
         if (email != null) {
             intent.putExtra(AppleLoginActivity.EXTRA_PREFILL_EMAIL, email);
@@ -3375,7 +3510,7 @@ public class MapsActivity extends AppCompatActivity implements IMapProvider.OnMa
         this.leavingForSignIn = true;
         this.finish(); // finish current activity, send to login.
         // Login will send back to instance of this if it succeeds.
-        Intent intent = new Intent(this, AppleLoginActivity.class);
+        Intent intent = toSignIn(this);
         startActivity(intent);
     }
 

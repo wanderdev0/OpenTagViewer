@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opening is drawn by MenuReveal, because where it starts depends on the choice made. -->
+    <style name="Animation.OpenTagViewer.LoginMenu" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@anim/login_menu_close</item>
+    </style>
+
+    <!-- Sign-in and the steps after it, over the map: only the window itself is drawn. -->
+    <style name="Theme.OpenTagViewer.SignInWindow" parent="Theme.OpenTagViewer.MapActivity">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/Animation.OpenTagViewer.SignInWindow</item>
+    </style>
+
+    <!-- The window comes and goes; the map under it does not move. -->
+    <style name="Animation.OpenTagViewer.SignInWindow" parent="android:Animation">
+        <item name="android:activityOpenEnterAnimation">@anim/login_window_open</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@anim/login_window_close</item>
+    </style>
+</resources>

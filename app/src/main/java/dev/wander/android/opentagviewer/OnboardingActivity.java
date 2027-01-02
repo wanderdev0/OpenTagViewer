@@ -75,6 +75,14 @@ public class OnboardingActivity extends AppCompatActivity {
     private final List<Step> steps = new ArrayList<>();
     private int current = -1;
 
+    private static final String EXTRA_OVER_THE_MAP = "overTheMap";
+
+    /** @param overTheMap whether the sign-in was a window over the map, as this will then be */
+    public static Intent after(final Context context, final boolean overTheMap) {
+        return new Intent(context, OnboardingActivity.class)
+                .putExtra(EXTRA_OVER_THE_MAP, overTheMap);
+    }
+
     /** Whether to open this rather than the map after a sign-in. */
     public static boolean isDue(final Context context) {
         return !new OnboardingRecord(context).done();
@@ -84,7 +92,10 @@ public class OnboardingActivity extends AppCompatActivity {
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.setContentView(R.layout.activity_onboarding);
-        WindowPaddingUtil.insetForSystemBars(this.findViewById(R.id.onboarding_root));
+        WindowPaddingUtil.insetForSystemBars(this.findViewById(R.id.onboarding_screen));
+        if (!this.getIntent().getBooleanExtra(EXTRA_OVER_THE_MAP, false)) {
+            this.getWindow().setBackgroundDrawableResource(R.color.login_backdrop);
+        }
         if (this.getSupportActionBar() != null) {
             this.getSupportActionBar().hide();
         }
@@ -297,7 +308,7 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void openTheMap(final boolean connectICloud) {
-        this.startActivity(new Intent(this, MapsActivity.class)
+        this.startActivity(MapsActivity.afterSignIn(this)
                 .putExtra(MapsActivity.EXTRA_CONNECT_ICLOUD, connectICloud));
         this.finish();
     }

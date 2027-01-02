@@ -31,9 +31,8 @@
     <string name="login_failed_x">Inloggen mislukt: %1$s</string>
     <string name="email_or_phone_number">Email of Telefoonnummer</string>
     <string name="password">Wachtwoord</string>
-    <string name="apple_account">Apple Account</string>
     <string name="login">Inloggen</string>
-    <string name="welcome">Welkom !</string>
+    <string name="welcome">Welkom</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
     <string name="auth_by_trusted_device">Vertrouwd Toestel</string>
     <string name="choose_your_server">Kies je Server</string>
@@ -488,5 +487,11 @@ Als Apple het verzoek simpelweg weigerde, is even wachten en opnieuw proberen he
     <string name="login_failed_no_find_my_token">Apple heeft je aangemeld, maar met een aanmelding via een externe server kunnen de locaties van je tags niet worden geladen. Meld je in plaats daarvan aan vanaf deze telefoon.</string>
     <string name="login_sign_in_from_this_phone">Aanmelden vanaf deze telefoon</string>
     <string name="login_failed_no_find_my_token_local">Apple heeft je aangemeld, maar deze aanmelding geen toegang tot Zoek mijn gegeven, dus de locaties van je tags kunnen niet worden geladen. Meld dit met een logboek.</string>
+    <string name="login_setup_subtitle">OpenTagViewer instellen</string>
+    <string name="login_sign_in_title">Inloggen</string>
+    <string name="login_sign_in_subtitle">Gebruik je Apple-account</string>
+    <string name="login_continue">Doorgaan</string>
+    <string name="login_back">Terug</string>
+    <string name="login_server_connected">Verbonden</string>
     <string name="lang_pt_br">Portugees, Brazilië (Português)</string>
 </resources>

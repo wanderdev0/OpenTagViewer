@@ -5,12 +5,24 @@
     step itself centred, and its two buttons at the bottom. Every step is skippable. The step
     slides in with StepTransition as the sign-in steps do.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/onboarding_root"
+    android:id="@+id/onboarding_screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:padding="@dimen/login_window_margin">
+
+<!-- The same window over the map as the sign-in before it. -->
+<LinearLayout
+    android:id="@+id/onboarding_root"
+    android:layout_width="@dimen/login_window_width"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:background="@drawable/login_window"
+    android:elevation="12dp"
+    android:minHeight="@dimen/login_window_min_height"
     android:orientation="vertical">
 
     <TextView
@@ -108,3 +120,4 @@
             android:layout_marginTop="4dp" />
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

@@ -31,9 +31,8 @@
     <string name="login_failed_x">La connexion a échoué: %1$s</string>
     <string name="email_or_phone_number">Email ou Numéro de Téléphone</string>
     <string name="password">Mot de passe</string>
-    <string name="apple_account">Compte Apple</string>
     <string name="login">Connexion</string>
-    <string name="welcome">Bienvenue !</string>
+    <string name="welcome">Bienvenue</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
     <string name="auth_by_trusted_device">Appareil de Confiance</string>
     <string name="choose_your_server">Choisissez votre Serveur</string>
@@ -488,5 +487,11 @@ Si Apple a simplement refusé la requête, il vaut mieux attendre et réessayer.
     <string name="login_failed_no_find_my_token">Apple vous a connecté, mais une connexion via un serveur distant ne permet pas de charger les positions de vos balises. Connectez-vous plutôt depuis ce téléphone.</string>
     <string name="login_sign_in_from_this_phone">Se connecter depuis ce téléphone</string>
     <string name="login_failed_no_find_my_token_local">Apple vous a connecté, mais n\'a pas donné à cette connexion l\'accès à Localiser : les positions de vos balises ne peuvent pas être chargées. Merci de le signaler avec un journal.</string>
+    <string name="login_setup_subtitle">Configurer OpenTagViewer</string>
+    <string name="login_sign_in_title">Connexion</string>
+    <string name="login_sign_in_subtitle">Utilisez votre compte Apple</string>
+    <string name="login_continue">Continuer</string>
+    <string name="login_back">Retour</string>
+    <string name="login_server_connected">Connecté</string>
     <string name="lang_pt_br">Portugais du Brésil (Português)</string>
 </resources>

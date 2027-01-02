@@ -15,7 +15,6 @@ import android.util.Pair;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -23,11 +22,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.progressindicator.CircularProgressIndicator;
-import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,6 +47,8 @@ import dev.wander.android.opentagviewer.service.web.GithubRawUtilityFilesService
 import dev.wander.android.opentagviewer.service.web.sidestore.AnisetteServerSuggestion;
 import dev.wander.android.opentagviewer.ui.extensions.AppAutoCompleteTextView;
 import dev.wander.android.opentagviewer.util.validate.AnisetteUrlValidatorUtil;
+import dev.wander.android.opentagviewer.ui.login.FieldDropDown;
+import dev.wander.android.opentagviewer.ui.login.MenuRowAdapter;
 import dev.wander.android.opentagviewer.util.android.LocaleConfigUtil;
 import io.reactivex.rxjava3.core.Completable;
 import lombok.NonNull;
@@ -58,8 +60,6 @@ public class SharedMainSettingsManager {
 
     private CircularProgressIndicator anisetteProgressIndicator = null;
 
-    private ImageView anisetteSuccessIcon = null;
-    private ImageView anisetteErrorIcon = null;
 
     private final AppCompatActivity context;
 
@@ -68,13 +68,11 @@ public class SharedMainSettingsManager {
 
     private Map<String, String> mappedLocales = Map.of();
 
-    private ArrayAdapter<String> shownLocalesAdapter = null;
-
     private final Consumer<String> onLanguageSelectedCallback;
     private final Consumer<String> onMapProviderSelectedCallback;
 
 
-    private final Set<String> urlOptions = new HashSet<>();
+    private final Set<String> urlOptions = new LinkedHashSet<>();
 
     private final GithubRawUtilityFilesService github;
 
@@ -122,17 +120,13 @@ public class SharedMainSettingsManager {
         this.anisetteProgressIndicator = this.context.findViewById(R.id.anisetteServerUrlProgressIndicator);
         this.anisetteProgressIndicator.setVisibilityAfterHide(GONE);
         this.anisetteProgressIndicator.hide();
-
-        this.anisetteSuccessIcon = this.context.findViewById(R.id.anisetteServerUrlOkIcon);
-        this.anisetteErrorIcon = this.context.findViewById(R.id.anisetteServerUrlErrorIcon);
     }
 
     public void setupLanguageSwitchField() {
         this.availableLocales = LocaleConfigUtil.getAvailableLocales(this.context.getResources())
                 .toArray(new String[0]);
 
-        TextInputLayout languageDropdownContainer = this.context.findViewById(R.id.languageSelectContainer);
-        AppAutoCompleteTextView languageDropdown = this.context.findViewById(R.id.languageSelectDropdown);
+        FieldDropDown languageDropdown = this.context.findViewById(R.id.languageSelectDropdown);
 
         this.mappedLocales = Arrays.stream(this.availableLocales)
                 .map(lang -> Pair.create(lang, this.getPrettyLanguageName(lang)))
@@ -141,8 +135,7 @@ public class SharedMainSettingsManager {
         List<String> sortedLanguageOptions = this.mappedLocales.keySet().stream()
                 .sorted().collect(Collectors.toList());
 
-        this.shownLocalesAdapter = new ArrayAdapter<>(this.context, android.R.layout.simple_dropdown_item_1line, sortedLanguageOptions);
-        languageDropdown.setAdapter(this.shownLocalesAdapter);
+        languageDropdown.setAdapter(new MenuRowAdapter(languageDropdown, sortedLanguageOptions, Map.of()));
 
         this.setupCurrentLocalePretty();
 
@@ -175,7 +168,7 @@ public class SharedMainSettingsManager {
     }
 
     public void setupMapProviderField() {
-        AppAutoCompleteTextView mapProviderDropdown = this.context.findViewById(R.id.mapProviderSelectDropdown);
+        FieldDropDown mapProviderDropdown = this.context.findViewById(R.id.mapProviderSelectDropdown);
 
         String[] providerLabels = new String[] {
                 this.context.getString(R.string.map_provider_google),
@@ -183,7 +176,7 @@ public class SharedMainSettingsManager {
                 this.context.getString(R.string.map_provider_osm)
         };
 
-        mapProviderDropdown.setSimpleItems(providerLabels);
+        mapProviderDropdown.setAdapter(new MenuRowAdapter(mapProviderDropdown, Arrays.asList(providerLabels), Map.of()));
         this.setupCurrentMapProviderPretty();
 
         mapProviderDropdown.setOnItemClickListener((parent, view, position, id) -> {
@@ -540,7 +533,7 @@ public class SharedMainSettingsManager {
 
     public void setupAnisetteServerUrlField() {
         TextInputLayout urlTextInputContainer = this.context.findViewById(R.id.anisetteServerUrlContainer);
-        MaterialAutoCompleteTextView urlTextInput = this.context.findViewById(R.id.anisetteServerUrl);
+        FieldDropDown urlTextInput = this.context.findViewById(R.id.anisetteServerUrl);
 
         urlTextInput.setText(this.currentUserSettings.getAnisetteServerUrl());
 
@@ -575,14 +568,16 @@ public class SharedMainSettingsManager {
                 Optional.ofNullable(this.currentUserSettings.getAnisetteServerUrl())
                         .ifPresent(urlOptions::add);
 
-                suggestedServers.getServers().stream()
-                        .map(AnisetteServerSuggestion::getAddress)
-                        .forEach(urlOptions::add);
+                final Map<String, String> names = new HashMap<>();
+                for (final AnisetteServerSuggestion server : suggestedServers.getServers()) {
+                    urlOptions.add(server.getAddress());
+                    if (server.getName() != null && !server.getName().isBlank()) {
+                        names.put(server.getAddress(), server.getName());
+                    }
+                }
 
-                String[] optionsArray = this.urlOptions.toArray(new String[0]);
-                Arrays.sort(optionsArray);
-
-                urlTextInput.setSimpleItems(optionsArray);
+                urlTextInput.setAdapter(new MenuRowAdapter(
+                        urlTextInput, new ArrayList<>(this.urlOptions), names));
 
             });
         }, error -> Log.e(TAG, "Error occurred while fetching servers", error));
@@ -593,32 +588,35 @@ public class SharedMainSettingsManager {
             case OK:
                 this.anisetteProgressIndicator.setVisibility(GONE);
                 this.anisetteProgressIndicator.hide();
-                this.anisetteSuccessIcon.setVisibility(VISIBLE);
-                this.anisetteErrorIcon.setVisibility(GONE);
+                this.showServerConnected(true);
                 this.setAnisetteServerUrlTitleColor(true);
                 break;
             case ERROR:
                 this.anisetteProgressIndicator.setVisibility(GONE);
                 this.anisetteProgressIndicator.hide();
-                this.anisetteSuccessIcon.setVisibility(GONE);
-                this.anisetteErrorIcon.setVisibility(VISIBLE);
+                this.showServerConnected(false);
                 this.setAnisetteServerUrlTitleColor(false);
                 break;
             case IN_FLIGHT:
                 this.anisetteProgressIndicator.setVisibility(VISIBLE);
                 this.anisetteProgressIndicator.show();
-                this.anisetteSuccessIcon.setVisibility(GONE);
-                this.anisetteErrorIcon.setVisibility(GONE);
+                this.showServerConnected(false);
                 this.setAnisetteServerUrlTitleColor(true);
                 break;
             case NONE:
                 this.anisetteProgressIndicator.setVisibility(GONE);
                 this.anisetteProgressIndicator.hide();
-                this.anisetteSuccessIcon.setVisibility(GONE);
-                this.anisetteErrorIcon.setVisibility(GONE);
+                this.showServerConnected(false);
                 this.setAnisetteServerUrlTitleColor(true);
                 break;
         }
+    }
+
+    /** Said under the field, where the reason for a failure goes too. */
+    private void showServerConnected(final boolean connected) {
+        final TextInputLayout container = this.context.findViewById(R.id.anisetteServerUrlContainer);
+        container.setHelperText(connected
+                ? this.context.getString(R.string.login_server_connected) : null);
     }
 
     private void setAnisetteServerUrlTitleColor(boolean isOkColor) {
@@ -626,9 +624,9 @@ public class SharedMainSettingsManager {
 
         int color;
         if (isOkColor) {
-            color = ContextCompat.getColor(this.context.getApplicationContext(), R.color.md_theme_outlineVariant_mediumContrast);
+            color = ContextCompat.getColor(this.context.getApplicationContext(), R.color.login_text_secondary);
         } else {
-            color = ContextCompat.getColor(this.context.getApplicationContext(), R.color.md_theme_error);
+            color = ContextCompat.getColor(this.context.getApplicationContext(), R.color.login_error);
         }
 
         serverHeadingTitle.setTextColor(color);

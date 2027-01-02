@@ -15,6 +15,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
@@ -97,8 +98,33 @@ public class SignInThenSetupJourneyTest {
         this.deviceState.restore();
     }
 
+    /** The language and the map come before the account, which is one tap further. */
+    @Test
+    public void aNewInstallOpensOnTheWelcomeStep() {
+        this.open();
+
+        this.seeTheWelcomeStep();
+        onView(withId(R.id.email_or_phone_input_field)).check(matches(not(isDisplayed())));
+
+        this.tap(R.id.go_to_maininfo);
+        this.seeTheSignInStep();
+    }
+
+    @Test
+    public void somebodyWhoHasSignedInBeforeOpensOnSignIn() {
+        new OnboardingRecord(this.context).markShown();
+
+        this.open();
+
+        this.seeTheSignInStep();
+        onView(withId(R.id.languageRow)).check(matches(not(isDisplayed())));
+    }
+
     @Test
     public void aFirstSignInGoesThroughSetupToTheMap() {
+        this.open();
+        this.seeTheWelcomeStep();
+        this.tap(R.id.go_to_maininfo);
         this.signIn();
 
         // Setup, step 1: update checks. The runner granted every permission, so the nearby
@@ -121,15 +147,31 @@ public class SignInThenSetupJourneyTest {
     public void signingInAgainOnTheSameInstallGoesStraightToTheMap() {
         new OnboardingRecord(this.context).markShown();
 
+        this.open();
         this.signIn();
 
         Eventually.check(() -> intended(hasComponent(MapsActivity.class.getName())));
         intended(hasComponent(OnboardingActivity.class.getName()), times(0));
     }
 
-    private void signIn() {
+    private void open() {
         this.scenario = ActivityScenario.launch(AppleLoginActivity.class);
         TestPace.afterAStep();
+    }
+
+    private void seeTheWelcomeStep() {
+        Eventually.check(() -> onView(withId(R.id.languageRow)).check(matches(isDisplayed())));
+        TestPace.afterAStep();
+    }
+
+    private void seeTheSignInStep() {
+        Eventually.check(() -> onView(withId(R.id.email_or_phone_input_field))
+                .check(matches(isDisplayed())));
+        TestPace.afterAStep();
+    }
+
+    private void signIn() {
+        this.seeTheSignInStep();
         onView(withId(R.id.email_or_phone_input_field)).perform(replaceText("someone@example.com"));
         onView(withId(R.id.password_input_field))
                 .perform(replaceText("hunter2"), closeSoftKeyboard());

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- -1px is match_parent: the window fills a phone, and stops growing on anything wider. -->
+    <dimen name="login_window_width">-1px</dimen>
+    <!-- The six code boxes are 324dp wide, so a very narrow screen has little to spare. -->
+    <dimen name="login_window_margin">4dp</dimen>
+    <!-- As tall as the first step, so its edges stay put until a step needs more room. -->
+    <dimen name="login_window_min_height">380dp</dimen>
+</resources>

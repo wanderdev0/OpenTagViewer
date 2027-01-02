@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sign-in window that floats over the map. Fixed rather than taken from the wallpaper:
+     the rows are told apart from the window behind them only by this difference in tone. -->
+<resources>
+    <color name="login_window">#F2F2F7</color>
+    <color name="login_row">#FFFFFF</color>
+    <color name="login_row_line">#D9D9DE</color>
+    <color name="login_text">#111218</color>
+    <color name="login_text_secondary">#64646C</color>
+    <color name="login_ok">#1F7A35</color>
+    <color name="login_error">#C4221A</color>
+    <color name="login_backdrop">#E3E6EC</color>
+</resources>

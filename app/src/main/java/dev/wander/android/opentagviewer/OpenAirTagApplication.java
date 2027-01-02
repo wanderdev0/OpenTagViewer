@@ -272,10 +272,22 @@ public class OpenAirTagApplication extends Application {
                 return;
             }
 
+            applyAMapKey(settings.getAmapApiKey());
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to read the user-supplied AMap API key", e);
+        }
+    }
+
+    /**
+     * Also called when a key is typed in, so that AMap can draw without the app being restarted.
+     * It has to come before the first AMap view is made.
+     */
+    public static void applyAMapKey(final String key) {
+        try {
             Class<?> mapsInitializerClass = Class.forName("com.amap.api.maps.MapsInitializer");
             mapsInitializerClass
                     .getMethod("setApiKey", String.class)
-                    .invoke(null, settings.getAmapApiKey());
+                    .invoke(null, key);
 
             Log.i(TAG, "Applied user-supplied AMap API key");
         } catch (ClassNotFoundException e) {

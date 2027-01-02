@@ -30,55 +30,93 @@
         android:id="@+id/app_login_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
     <LinearLayout
         android:id="@+id/app_login_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:gravity="center"
         android:orientation="vertical"
-        android:paddingTop="80dp">
+        android:padding="@dimen/login_window_margin">
 
-
+        <!-- The window. Pages carry their own side padding: the six code boxes need the full width. -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/login_window"
+            android:layout_width="@dimen/login_window_width"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/login_window"
+            android:elevation="12dp"
+            android:minHeight="@dimen/login_window_min_height"
+            android:orientation="vertical"
+            android:paddingTop="20dp"
+            android:paddingBottom="14dp">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingTop="10dp">
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
 
-                <ImageView
-                    android:id="@+id/appLogo"
-                    android:layout_width="92dp"
-                    android:layout_height="92dp"
-                    app:srcCompat="@drawable/opentagviewer_icon_themed" />
-
-                <TextView
-                    android:id="@+id/login_current_input_indicator"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:fontFamily="@font/nunito_bold"
-                    android:gravity="center"
-                    android:text="@string/welcome"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="24sp" />
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-            </LinearLayout>
+                    <ImageView
+                        android:id="@+id/appLogo"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/opentagviewer_icon_themed" />
+
+                    <TextView
+                        android:id="@+id/login_current_input_indicator"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:accessibilityHeading="true"
+                        android:fontFamily="@font/nunito_extra_bold"
+                        android:gravity="center"
+                        android:text="@string/welcome"
+                        android:textColor="@color/login_text"
+                        android:textSize="30sp"
+                        tools:targetApi="28" />
+
+                    <TextView
+                        android:id="@+id/login_step_subtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/login_setup_subtitle"
+                        android:textColor="@color/login_text_secondary"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/iconButton2"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/login_back_button"
+                    android:contentDescription="@string/login_back"
+                    android:onClick="onClickBackToAnisetteSettings"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/arrow_back_24px"
+                    app:tint="@color/login_text" />
+            </FrameLayout>
 
             <LinearLayout
                 android:id="@+id/login_anisette_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingLeft="30dp"
-                android:paddingTop="30dp"
-                android:paddingRight="30dp"
+                android:paddingLeft="14dp"
+                android:paddingTop="20dp"
+                android:paddingRight="14dp"
                 android:visibility="gone"
                 tools:visibility="gone">
 
@@ -86,26 +124,18 @@
                     android:id="@+id/settings_list"
                     layout="@layout/main_app_settings" />
 
-                <LinearLayout
+                <Button
+                    android:id="@+id/go_to_maininfo"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:gravity="right"
-                    android:orientation="vertical">
-
-                    <Button
-                        android:id="@+id/go_to_maininfo"
-                        style="?attr/materialIconButtonFilledTonalStyle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:enabled="@{allowServerConfNext}"
-                        android:onClick="onClickToLoginAccount"
-                        app:icon="@drawable/arrow_forward_24px"
-                        app:iconTint="?attr/colorOnSecondaryContainer" />
-
-                </LinearLayout>
-
-
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:enabled="@{allowServerConfNext}"
+                    android:fontFamily="@font/nunito_bold"
+                    android:minHeight="62dp"
+                    android:onClick="onClickToLoginAccount"
+                    android:text="@string/login_continue"
+                    android:textSize="18sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -113,10 +143,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingLeft="50dp"
+                android:paddingLeft="14dp"
                 android:paddingTop="20dp"
-                android:paddingRight="50dp"
-                android:paddingBottom="50dp"
+                android:paddingRight="14dp"
                 android:visibility="gone"
                 tools:visibility="gone">
 
@@ -194,80 +223,96 @@
                     </LinearLayout>
                 </FrameLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/email_or_phone_container"
-                    style="?attr/textInputOutlinedDenseStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/email_or_phone_number">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/email_or_phone_input_field"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:enabled="true"
-                        android:inputType="text|textEmailAddress"
-                        android:singleLine="true" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/password_container"
-                    style="?attr/textInputOutlinedDenseStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/password"
-                    app:endIconMode="password_toggle">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/password_input_field"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textPassword"
-                        android:singleLine="true" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
+                <!-- One box, two rows, a line between them. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:gravity="clip_vertical"
-                    android:orientation="horizontal">
+                    android:background="@drawable/login_group"
+                    android:orientation="vertical">
 
-                    <Button
-                        android:id="@+id/iconButton2"
-                        style="?attr/materialIconButtonFilledTonalStyle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="0"
-                        android:onClick="onClickBackToAnisetteSettings"
-                        app:icon="@drawable/arrow_back_24px"
-                        app:iconTint="?attr/colorOnSecondaryContainer" />
-
-                    <LinearLayout
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/email_or_phone_container"
+                        style="?attr/textInputFilledStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="right"
-                        android:orientation="vertical">
+                        app:boxBackgroundColor="@color/login_row"
+                        app:boxCornerRadiusTopStart="20dp"
+                        app:boxCornerRadiusTopEnd="20dp"
+                        app:boxCornerRadiusBottomStart="0dp"
+                        app:boxCornerRadiusBottomEnd="0dp"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        app:hintEnabled="false">
 
-                        <Button
-                            android:id="@+id/login_button_main"
-                            style="@style/Widget.Material3.Button"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:enabled="@{allowAccountLogin}"
-                            android:fontFamily="@font/nunito_medium"
-                            android:onClick="onClickLoginButton"
-                            android:paddingLeft="40dp"
-                            android:paddingRight="40dp"
-                            android:text="@string/login"
-                            android:textSize="20sp" />
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/email_or_phone_input_field"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:enabled="true"
+                            android:hint="@string/email_or_phone_number"
+                            android:inputType="text|textEmailAddress"
+                            android:letterSpacing="0"
+                            android:minHeight="54dp"
+                            android:paddingTop="14dp"
+                            android:paddingBottom="14dp"
+                            android:singleLine="true"
+                            android:textColor="@color/login_text"
+                            android:textColorHint="@color/login_text_secondary"
+                            android:textSize="17sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="16dp"
+                        android:background="@color/login_row_line" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/password_container"
+                        style="?attr/textInputFilledStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:boxBackgroundColor="@color/login_row"
+                        app:boxCornerRadiusTopStart="0dp"
+                        app:boxCornerRadiusTopEnd="0dp"
+                        app:boxCornerRadiusBottomStart="20dp"
+                        app:boxCornerRadiusBottomEnd="20dp"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/login_text_secondary"
+                        app:hintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/password_input_field"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:enabled="true"
+                            android:hint="@string/password"
+                            android:inputType="textPassword"
+                            android:letterSpacing="0"
+                            android:minHeight="54dp"
+                            android:paddingTop="14dp"
+                            android:paddingBottom="14dp"
+                            android:singleLine="true"
+                            android:textColor="@color/login_text"
+                            android:textColorHint="@color/login_text_secondary"
+                            android:textSize="17sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/login_button_main"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:enabled="@{allowAccountLogin}"
+                    android:fontFamily="@font/nunito_bold"
+                    android:minHeight="62dp"
+                    android:onClick="onClickLoginButton"
+                    android:text="@string/login"
+                    android:textSize="18sp" />
 
             </LinearLayout>
 
@@ -282,7 +327,6 @@
                 android:id="@+id/login_2fa_choice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
                 android:orientation="vertical"
                 android:padding="20dp"
                 android:visibility="gone"
@@ -350,7 +394,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="20dp"
+                android:paddingTop="20dp"
                 android:visibility="gone"
                 tools:visibility="visible">
 
@@ -412,10 +456,11 @@
                 android:id="@+id/login_spinning_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="100dp"
-                android:paddingBottom="10dp"
+                android:paddingTop="32dp"
+                android:paddingBottom="32dp"
                 android:visibility="visible">
 
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="login_window">#1C1C1E</color>
+    <color name="login_row">#2C2C2E</color>
+    <color name="login_row_line">#48484C</color>
+    <color name="login_text">#FFFFFF</color>
+    <color name="login_text_secondary">#A8A8B0</color>
+    <color name="login_ok">#30D158</color>
+    <color name="login_error">#FF7A72</color>
+    <color name="login_backdrop">#10131A</color>
+</resources>

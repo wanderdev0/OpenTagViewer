@@ -28,6 +28,7 @@ import dev.wander.android.opentagviewer.db.datastore.UserSettingsDataStore;
 import dev.wander.android.opentagviewer.db.repo.UserAuthRepository;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
+import dev.wander.android.opentagviewer.onboarding.OnboardingRecord;
 import dev.wander.android.opentagviewer.python.AppDependencies;
 import dev.wander.android.opentagviewer.python.FakeAppleAuthService;
 import dev.wander.android.opentagviewer.service.web.FakeAnisetteServerTester;
@@ -145,6 +146,31 @@ public class SessionExpiredLoginTest {
         onView(withId(R.id.email_or_phone_input_field))
                 .perform(scrollTo()).check(matches(isDisplayed()));
         onView(withId(R.id.password_input_field)).perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
+    /**
+     * An install from before Setup existed has no record of it, and is still not a new one.
+     *
+     * <p>Turned over as well, because the extra is used up by then.
+     */
+    @Test
+    public void anExpiredSessionIsNeverTakenForANewInstall() {
+        final OnboardingRecord record =
+                new OnboardingRecord(getInstrumentation().getTargetContext());
+        record.forget();
+        try {
+            launchAfterExpiry(EMAIL);
+            dismissTheExplanation();
+            Eventually.check(() -> onView(withId(R.id.email_or_phone_input_field))
+                    .perform(scrollTo()).check(matches(isDisplayed())));
+
+            this.scenario.recreate();
+            Eventually.check(() -> onView(withId(R.id.email_or_phone_input_field))
+                    .perform(scrollTo()).check(matches(isDisplayed())));
+        } finally {
+            // As the test runner left it for every other class.
+            record.markShown();
+        }
     }
 
     /**

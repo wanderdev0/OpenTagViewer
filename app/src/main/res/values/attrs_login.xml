@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FieldDropDown">
+        <!-- Height of one choice. Needed before the menu is measured, to place it. -->
+        <attr name="menuRowHeight" format="dimension" />
+        <!-- Open with the current choice on top of the field, rather than below the field. -->
+        <attr name="menuCoversField" format="boolean" />
+    </declare-styleable>
+</resources>

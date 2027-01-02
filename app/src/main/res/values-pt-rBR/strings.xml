@@ -31,7 +31,6 @@
     <string name="login_failed_x">Falha ao entrar: %1$s</string>
     <string name="email_or_phone_number">E-mail ou número de telefone</string>
     <string name="password">Senha</string>
-    <string name="apple_account">Conta Apple</string>
     <string name="login">Entrar</string>
     <string name="welcome">Boas-vindas!</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
@@ -489,4 +488,10 @@ Se a Apple simplesmente recusou a solicitação, vale a pena primeiro esperar e 
     <string name="login_sign_in_from_this_phone">Entrar a partir deste celular</string>
     <string name="login_failed_no_find_my_token_local">A Apple aceitou o seu login, mas não deu a ele acesso ao Buscar, então as localizações das suas tags não podem ser carregadas. Relate isso e inclua um log.</string>
     <string name="lang_pt_br">Português (Brasil)</string>
+    <string name="login_setup_subtitle">Configurar o OpenTagViewer</string>
+    <string name="login_sign_in_title">Entrar</string>
+    <string name="login_sign_in_subtitle">Use sua conta Apple</string>
+    <string name="login_continue">Continuar</string>
+    <string name="login_back">Voltar</string>
+    <string name="login_server_connected">Conectado</string>
 </resources>

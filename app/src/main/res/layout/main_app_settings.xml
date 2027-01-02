@@ -10,47 +10,129 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- One box, two rows, a line between them. Each menu is as wide as its row. -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            >
-            <TextView
-                android:id="@+id/selectLanguageTitle"
-                android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/login_group"
+            android:clipToOutline="true"
+            android:orientation="vertical"
+            tools:targetApi="31">
+
+            <LinearLayout
+                android:id="@+id/languageRow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nunito_bold"
-                android:text="@string/language"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-        </LinearLayout>
+                android:minHeight="54dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:orientation="horizontal"
+                android:paddingStart="16dp">
 
-        <include layout="@layout/language_input" />
+                <TextView
+                    android:id="@+id/selectLanguageTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/nunito_medium"
+                    android:hyphenationFrequency="normal"
+                    android:labelFor="@+id/languageSelectDropdown"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/language"
+                    android:textColor="@color/login_text"
+                    android:textSize="17sp" />
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="20dp" />
+                <dev.wander.android.opentagviewer.ui.login.FieldDropDown
+                    android:id="@+id/languageSelectDropdown"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:maxWidth="200dp"
+                    android:background="@null"
+                    android:drawableEnd="@drawable/unfold_24"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/login_text_secondary"
+                    android:dropDownAnchor="@id/languageRow"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/nunito_regular"
+                    android:gravity="end|center_vertical"
+                    android:inputType="none"
+                    android:letterSpacing="0"
+                    android:maxLines="2"
+                    android:paddingStart="4dp"
+                    android:paddingTop="0dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="0dp"
+                    android:popupAnimationStyle="@style/Animation.OpenTagViewer.LoginMenu"
+                    android:popupBackground="@drawable/login_group"
+                    android:popupElevation="8dp"
+                    android:textColor="@color/login_text_secondary"
+                    android:textSize="17sp"
+                    app:menuCoversField="true"
+                    app:menuRowHeight="46dp" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:background="@color/login_row_line" />
 
-            <TextView
-                android:id="@+id/selectMapProviderTitle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/mapProviderRow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/nunito_bold"
-                android:text="@string/map_provider"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:minHeight="54dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:orientation="horizontal"
+                android:paddingStart="16dp">
+
+                <TextView
+                    android:id="@+id/selectMapProviderTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/nunito_medium"
+                    android:hyphenationFrequency="normal"
+                    android:labelFor="@+id/mapProviderSelectDropdown"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/map_provider"
+                    android:textColor="@color/login_text"
+                    android:textSize="17sp" />
+
+                <dev.wander.android.opentagviewer.ui.login.FieldDropDown
+                    android:id="@+id/mapProviderSelectDropdown"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:maxWidth="200dp"
+                    android:background="@null"
+                    android:drawableEnd="@drawable/unfold_24"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/login_text_secondary"
+                    android:dropDownAnchor="@id/mapProviderRow"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/nunito_regular"
+                    android:gravity="end|center_vertical"
+                    android:inputType="none"
+                    android:letterSpacing="0"
+                    android:maxLines="2"
+                    android:paddingStart="4dp"
+                    android:paddingTop="0dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="0dp"
+                    android:popupAnimationStyle="@style/Animation.OpenTagViewer.LoginMenu"
+                    android:popupBackground="@drawable/login_group"
+                    android:popupElevation="8dp"
+                    android:textColor="@color/login_text_secondary"
+                    android:textSize="17sp"
+                    app:menuCoversField="true"
+                    app:menuRowHeight="54dp" />
+            </LinearLayout>
         </LinearLayout>
-
-        <include layout="@layout/map_provider_input" />
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="20dp" />
 
         <!--
             The Anisette server, which signing in no longer normally needs: Anisette is
@@ -66,22 +148,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingTop="16dp"
             android:visibility="gone">
-
-        <!--
-            Why this section came back, for somebody who never asked to see it. Without a
-            reason attached, a server URL appearing out of nowhere on the sign-in screen reads
-            as the app being broken rather than as it working around something.
-        -->
-        <TextView
-            android:id="@+id/anisetteLoginFallbackReason"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/anisette_login_needs_server"
-            android:textColor="?attr/colorOutline"
-            android:textSize="13sp"
-            android:visibility="gone" />
 
         <!--
             Only when Apple's library crashes on this phone (issue #232). Nothing in Settings fixes
@@ -217,8 +285,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/nunito_bold"
+                android:labelFor="@+id/anisetteServerUrl"
                 android:text="@string/anisette_server_url"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:layout_marginStart="16dp"
+                android:textColor="@color/login_text_secondary" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -226,24 +296,6 @@
                 android:layout_marginLeft="10dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/anisetteServerUrlOkIcon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_weight="0"
-                    android:visibility="gone"
-                    app:srcCompat="@drawable/check_circle_24px_fill"
-                    app:tint="?attr/colorOutline" />
-
-                <ImageView
-                    android:id="@+id/anisetteServerUrlErrorIcon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_weight="0"
-                    android:visibility="gone"
-                    app:srcCompat="@drawable/warning_24px_fill"
-                    app:tint="?attr/colorError" />
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/anisetteServerUrlProgressIndicator"
@@ -262,7 +314,61 @@
 
         </LinearLayout>
 
-        <include layout="@layout/anisette_server_url_input" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/anisetteServerUrlContainer"
+            style="?attr/textInputFilledExposedDropdownMenuStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:boxBackgroundColor="@color/login_row"
+            app:boxCornerRadiusBottomEnd="20dp"
+            app:boxCornerRadiusBottomStart="20dp"
+            app:boxCornerRadiusTopEnd="20dp"
+            app:boxCornerRadiusTopStart="20dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp"
+            app:endIconDrawable="@drawable/unfold_24"
+            app:endIconTint="@color/login_text_secondary"
+            app:errorIconDrawable="@null"
+            app:errorTextColor="@color/login_error"
+            app:helperTextTextColor="@color/login_ok"
+            app:hintEnabled="false">
+
+            <dev.wander.android.opentagviewer.ui.login.FieldDropDown
+                android:id="@+id/anisetteServerUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:completionThreshold="1"
+                android:dropDownHeight="264dp"
+                android:imeOptions="actionDone"
+                android:inputType="text|textUri"
+                android:letterSpacing="0"
+                android:minHeight="54dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp"
+                android:popupAnimationStyle="@style/Animation.OpenTagViewer.LoginMenu"
+                android:popupBackground="@drawable/login_group"
+                android:singleLine="true"
+                android:textColor="@color/login_text"
+                android:textSize="17sp"
+                app:menuRowHeight="60dp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!--
+            Why this section came back, for somebody who never asked to see it. Without a
+            reason attached, a server URL appearing out of nowhere on the sign-in screen reads
+            as the app being broken rather than as it working around something.
+        -->
+        <TextView
+            android:id="@+id/anisetteLoginFallbackReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/anisette_login_needs_server"
+            android:textColor="@color/login_text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         </LinearLayout>
 

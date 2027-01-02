@@ -31,9 +31,8 @@
     <string name="login_failed_x">Fehler bei der Anmeldung: %1$s</string>
     <string name="email_or_phone_number">E-Mail oder Telefonnummer</string>
     <string name="password">Passwort</string>
-    <string name="apple_account">Apple-Konto</string>
     <string name="login">Einloggen</string>
-    <string name="welcome">Willkommen !</string>
+    <string name="welcome">Willkommen</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
     <string name="auth_by_trusted_device">Vertrauenswürdiges Gerät</string>
     <string name="choose_your_server">Wähle deinen Server aus</string>
@@ -488,5 +487,11 @@ Wenn Apple die Anfrage lediglich abgelehnt hat, lohnt es sich, zu warten und es 
     <string name="login_failed_no_find_my_token">Apple hat dich angemeldet, aber über einen Remote-Server können die Standorte deiner Tags nicht geladen werden. Melde dich stattdessen von diesem Handy an.</string>
     <string name="login_sign_in_from_this_phone">Von diesem Handy anmelden</string>
     <string name="login_failed_no_find_my_token_local">Apple hat dich angemeldet, dieser Anmeldung aber keinen Zugriff auf „Wo ist?“ gegeben. Deshalb können die Standorte deiner Tags nicht geladen werden. Bitte melde das mit einem Protokoll.</string>
+    <string name="login_setup_subtitle">OpenTagViewer einrichten</string>
+    <string name="login_sign_in_title">Anmelden</string>
+    <string name="login_sign_in_subtitle">Mit deinem Apple Account</string>
+    <string name="login_continue">Weiter</string>
+    <string name="login_back">Zurück</string>
+    <string name="login_server_connected">Verbunden</string>
     <string name="lang_pt_br">Portugiesisch, Brasilien (Português)</string>
 </resources>

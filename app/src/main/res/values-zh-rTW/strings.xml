@@ -33,9 +33,8 @@
     <string name="login_failed_x">登入失敗：%1$s</string>
     <string name="email_or_phone_number">電子郵件或手機號碼</string>
     <string name="password">密碼</string>
-    <string name="apple_account">Apple 帳號</string>
     <string name="login">登入</string>
-    <string name="welcome">歡迎！</string>
+    <string name="welcome">歡迎</string>
     <string name="auth_by_sms_to_x">簡訊 (%1$s)</string>
     <string name="auth_by_trusted_device">受信任裝置</string>
     <string name="choose_your_server">選擇你的伺服器</string>
@@ -488,5 +487,11 @@
     <string name="login_failed_no_find_my_token">Apple 已讓你登入，但透過遠端伺服器登入無法載入你的標籤位置。請改為從這支手機登入。</string>
     <string name="login_sign_in_from_this_phone">從這支手機登入</string>
     <string name="login_failed_no_find_my_token_local">Apple 已讓你登入，但沒有給這次登入「尋找」的存取權限，因此無法載入你的標籤位置。請附上記錄檔回報此問題。</string>
+    <string name="login_setup_subtitle">設定 OpenTagViewer</string>
+    <string name="login_sign_in_title">登入</string>
+    <string name="login_sign_in_subtitle">使用你的 Apple 帳號</string>
+    <string name="login_continue">繼續</string>
+    <string name="login_back">返回</string>
+    <string name="login_server_connected">已連線</string>
     <string name="lang_pt_br">葡萄牙語 巴西 (Português)</string>
 </resources>

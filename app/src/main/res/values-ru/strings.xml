@@ -31,9 +31,8 @@
     <string name="login_failed_x">Ошибка входа: %1$s</string>
     <string name="email_or_phone_number">Имейл или Номер Телефона</string>
     <string name="password">Пароль</string>
-    <string name="apple_account">Аккаунт Apple</string>
     <string name="login">Вход</string>
-    <string name="welcome">Добро Пожаловать !</string>
+    <string name="welcome">Добро пожаловать</string>
     <string name="auth_by_sms_to_x">SMS (%1$s)</string>
     <string name="auth_by_trusted_device">Доверенное Устройство</string>
     <string name="choose_your_server">Выберите свой Сервер</string>
@@ -488,5 +487,11 @@
     <string name="login_failed_no_find_my_token">Apple выполнила вход, но при входе через удалённый сервер местоположения ваших меток нельзя загрузить. Войдите с этого телефона.</string>
     <string name="login_sign_in_from_this_phone">Войти с этого телефона</string>
     <string name="login_failed_no_find_my_token_local">Apple выполнила вход, но не дала ему доступ к «Локатору», поэтому местоположения ваших меток нельзя загрузить. Пожалуйста, сообщите об этом и приложите журнал.</string>
+    <string name="login_setup_subtitle">Настройка OpenTagViewer</string>
+    <string name="login_sign_in_title">Вход</string>
+    <string name="login_sign_in_subtitle">Используйте аккаунт Apple</string>
+    <string name="login_continue">Продолжить</string>
+    <string name="login_back">Назад</string>
+    <string name="login_server_connected">Подключено</string>
     <string name="lang_pt_br">Португальский, Бразилия (Português)</string>
 </resources>

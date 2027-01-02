@@ -61,6 +61,7 @@ import dev.wander.android.opentagviewer.db.datastore.UserSettingsDataStore;
 import dev.wander.android.opentagviewer.db.repo.UserAuthRepository;
 import dev.wander.android.opentagviewer.db.repo.UserSettingsRepository;
 import dev.wander.android.opentagviewer.db.repo.model.UserSettings;
+import dev.wander.android.opentagviewer.onboarding.OnboardingRecord;
 import dev.wander.android.opentagviewer.python.AppleAuthService;
 import dev.wander.android.opentagviewer.python.AppDependencies;
 import dev.wander.android.opentagviewer.python.PythonAccountLoginException;
@@ -200,6 +201,28 @@ public class AppleLoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        userAuthRepo = new UserAuthRepository(
+                UserAuthDataStore.getInstance(getApplicationContext()),
+                new AppCryptographyUtil());
+
+        // Before anything of this screen is built: from the launcher it is never the one shown.
+        if (this.openedFromOutside() && !this.isTaskRoot()) {
+            // Android opens a second one over what is there when the app was first opened from
+            // its installer and then from its icon. Closing it goes back to what was there.
+            this.finish();
+            return;
+        }
+
+        var currentUser = this.userAuthRepo.getUserAuth().blockingFirst();
+        if (currentUser.isPresent() || this.openedFromOutside()) {
+            this.finish();
+            // The map either way. Signed out, it opens the sign-in window over itself.
+            Intent intent = currentUser.isPresent()
+                    ? MapsActivity.afterSignIn(this) : MapsActivity.toSignIn(this);
+            startActivity(intent);
+            return;
+        }
+
         this.model = new ViewModelProvider(this).get(AppleLoginViewModel.class);
 
         this.getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -209,10 +232,6 @@ public class AppleLoginActivity extends AppCompatActivity {
                 Log.d(TAG, "On back pressed was called");
             }
         });
-
-        userAuthRepo = new UserAuthRepository(
-                UserAuthDataStore.getInstance(getApplicationContext()),
-                new AppCryptographyUtil());
 
         var cronet = CronetProvider.getInstance(this.getApplicationContext());
         this.github = new GithubRawUtilityFilesService(
@@ -248,17 +267,12 @@ public class AppleLoginActivity extends AppCompatActivity {
         // and its heading under the status bar, on the very first screen anybody sees. And the
         // keyboard: it covered the Anisette server field while somebody was typing into it.
         WindowPaddingUtil.insetForSystemBarsAndKeyboard(this.binding.getRoot());
+        if (!this.isOverTheMap()) {
+            this.binding.getRoot().setBackgroundResource(R.color.login_backdrop);
+        }
 
         if (this.getSupportActionBar() != null) {
             this.getSupportActionBar().hide();
-        }
-
-        var currentUser = this.userAuthRepo.getUserAuth().blockingFirst();
-        if (currentUser.isPresent()) {
-            this.finish();
-            Intent intent = new Intent(this, MapsActivity.class);
-            startActivity(intent);
-            return;
         }
 
         this.setupProgressBars();
@@ -319,7 +333,7 @@ public class AppleLoginActivity extends AppCompatActivity {
             this.termsAccount = null;
             this.termsDocuments = List.of();
             this.showPage(R.id.login_maininfo_container, Direction.BACK);
-            this.setCurrentStepText(R.string.apple_account, Direction.BACK);
+            this.setCurrentStepText(R.string.login_sign_in_title, Direction.BACK);
         });
 
         this.explainWhySignedOutIfSent();
@@ -352,6 +366,10 @@ public class AppleLoginActivity extends AppCompatActivity {
         // Consumed, so that rotating the device - or coming back to this screen later - does
         // not re-announce something the user has already read and acted on.
         this.getIntent().removeExtra(EXTRA_SESSION_EXPIRED);
+        // They have been through the welcome step, even if that was before OnboardingRecord
+        // existed. Kept as the page rather than read from the extra, which is gone by the time
+        // handleAuth decides.
+        this.getUiState().setCurrentPage(PAGE.LOGIN);
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.session_expired_title)
@@ -365,6 +383,20 @@ public class AppleLoginActivity extends AppCompatActivity {
         super.onResume();
 
         this.sharedMainSettingsManager.handleOnResume();
+    }
+
+    /** Whether the map is on screen behind this. See {@link SignInWindowActivity}. */
+    protected boolean isOverTheMap() {
+        return false;
+    }
+
+    /**
+     * From the icon, or from "Open" in an installer. Nothing inside the app asks for this screen
+     * with an action. A test does, but in a task it has cleared, and it means this very screen.
+     */
+    private boolean openedFromOutside() {
+        return Intent.ACTION_MAIN.equals(this.getIntent().getAction())
+                && (this.getIntent().getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TASK) == 0;
     }
 
     private void testAndSaveAnisetteUrl(final String newUrl) {
@@ -432,6 +464,9 @@ public class AppleLoginActivity extends AppCompatActivity {
             StepTransition.swap(page, null, Direction.NONE);
         }
 
+        this.findViewById(R.id.iconButton2).setVisibility(
+                pageId == R.id.login_maininfo_container ? VISIBLE : GONE);
+
         StepTransition.swap(
                 outgoing,
                 pageId == View.NO_ID ? null : this.findViewById(pageId),
@@ -455,6 +490,15 @@ public class AppleLoginActivity extends AppCompatActivity {
      */
     private void setCurrentStepText(final int stringResId, final Direction direction) {
         TextView textView = this.findViewById(R.id.login_current_input_indicator);
+
+        final TextView subtitle = this.findViewById(R.id.login_step_subtitle);
+        if (stringResId == R.string.welcome) {
+            subtitle.setText(R.string.login_setup_subtitle);
+        } else if (stringResId == R.string.login_sign_in_title) {
+            subtitle.setText(R.string.login_sign_in_subtitle);
+        }
+        subtitle.setVisibility(stringResId == R.string.welcome
+                || stringResId == R.string.login_sign_in_title ? VISIBLE : GONE);
 
         final String next = this.getString(stringResId);
         if (next.contentEquals(textView.getText())) {
@@ -502,9 +546,15 @@ public class AppleLoginActivity extends AppCompatActivity {
             .subscribe(status -> {
                 this.hideLoading();
 
+                // A new install starts at the language and the map. Only with local Anisette:
+                // with a server, that step is the one for a server that does not answer.
+                final boolean welcomeFirst = !state.hasSpecifiedCurrentPage()
+                        && this.localAnisetteStatus.state() == AnisetteStatus.State.READY
+                        && !new OnboardingRecord(this).done();
+
                 // Nothing here is navigation - it is the screen being drawn, or restored after
                 // a rotation. Animating it would replay steps the user did not just take.
-                if (status == SETUP_STATUS.OK && (!state.hasSpecifiedCurrentPage() || state.getCurrentPage() == PAGE.LOGIN)) {
+                if (status == SETUP_STATUS.OK && !welcomeFirst && (!state.hasSpecifiedCurrentPage() || state.getCurrentPage() == PAGE.LOGIN)) {
                     this.binding.setAllowServerConfNext(true);
                     this.sharedMainSettingsManager.showAnisetteTestStatus(OK);
                     this.sharedMainSettingsManager.setAnisetteTextFieldError(null);
@@ -766,7 +816,7 @@ public class AppleLoginActivity extends AppCompatActivity {
         this.twoFactorEntryManager.clear();
         this.getUiState().setAuthResponse(null);
         this.getUiState().setCurrentPage(PAGE.LOGIN);
-        this.setCurrentStepText(R.string.apple_account, Direction.BACK);
+        this.setCurrentStepText(R.string.login_sign_in_title, Direction.BACK);
         this.showLoginFailure(error);
     }
 
@@ -1030,7 +1080,7 @@ public class AppleLoginActivity extends AppCompatActivity {
     private void showAccountLoginAuthOptions(Direction direction) {
         this.showPage(R.id.login_maininfo_container, direction);
 
-        this.setCurrentStepText(R.string.apple_account, direction);
+        this.setCurrentStepText(R.string.login_sign_in_title, direction);
 
         TextInputEditText emailOrPhoneInput = this.findViewById(R.id.email_or_phone_input_field);
         TextInputEditText passwordInput = this.findViewById(R.id.password_input_field);
@@ -1470,22 +1520,30 @@ public class AppleLoginActivity extends AppCompatActivity {
                     return;
                 }
                 this.getUserSettings().setAmapApiKey(enteredKey);
+                OpenAirTagApplication.applyAMapKey(enteredKey);
                 this.getUserSettings().setMapProvider(newProvider);
-                this.saveSettings();
+                this.saveSettings(MapsActivity::showChosenProvider);
                 Log.i(TAG, "Updating app settings map provider to " + newProvider);
             });
             return;
         }
 
         this.getUserSettings().setMapProvider(newProvider);
-        this.saveSettings();
+        this.saveSettings(MapsActivity::showChosenProvider);
         Log.i(TAG, "Updating app settings map provider to " + newProvider);
     }
 
     private void saveSettings()  {
+        this.saveSettings(() -> { });
+    }
+
+    private void saveSettings(final Runnable whenStored) {
         var asyncOp = this.userSettingsRepo.storeUserSettings(this.getUserSettings())
                 .subscribe(
-                        () -> Log.d(TAG, "Successfully stored change to settings!"),
+                        () -> {
+                            Log.d(TAG, "Successfully stored change to settings!");
+                            whenStored.run();
+                        },
                         error -> Log.e(TAG, "Error occurred", error.getCause()));
     }
 
@@ -1499,12 +1557,13 @@ public class AppleLoginActivity extends AppCompatActivity {
         this.recordHowThisSessionWasEstablished();
 
         this.model.resetUiState();
-        this.finish();
         // The first sign-in on this install goes through the onboarding steps, which open the
         // map when they are done. Only here: opening the app signed in skips this screen.
-        Intent intent = new Intent(this, OnboardingActivity.isDue(this)
-                ? OnboardingActivity.class : MapsActivity.class);
+        Intent intent = OnboardingActivity.isDue(this)
+                ? OnboardingActivity.after(this, this.isOverTheMap()) : MapsActivity.afterSignIn(this);
         startActivity(intent);
+        // Last, so that the map underneath is not the one in front for a moment in between.
+        this.finish();
     }
 
     /**
