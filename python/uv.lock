@@ -659,7 +659,7 @@ wheels = [
 [[package]]
 name = "findmy"
 version = "0.10.1"
-source = { git = "https://github.com/parawanderer/FindMy.py?rev=f7d628bc4dea652ec661faff7576d21ff6dadf81#f7d628bc4dea652ec661faff7576d21ff6dadf81" }
+source = { git = "https://github.com/wanderdev0/FindMy.py?rev=08db65bd2da6b901617fd788d5aff6ac9bff391c#08db65bd2da6b901617fd788d5aff6ac9bff391c" }
 dependencies = [
     { name = "aiohttp" },
     { name = "anisette" },
@@ -842,7 +842,7 @@ wheels = [
 [[package]]
 name = "machoadi"
 version = "0.1.0"
-source = { git = "https://github.com/parawanderer/os-findmy-e?subdirectory=tools%2Fmachoadi&rev=595d39810639d750715babc30b063d4ac8f2c437#595d39810639d750715babc30b063d4ac8f2c437" }
+source = { git = "https://github.com/wanderdev0/os-findmy-e?subdirectory=tools%2Fmachoadi&rev=595d39810639d750715babc30b063d4ac8f2c437#595d39810639d750715babc30b063d4ac8f2c437" }
 dependencies = [
     { name = "findmy" },
     { name = "unicorn" },
@@ -1044,8 +1044,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "certifi", specifier = "==2026.11.20" },
-    { name = "findmy", git = "https://github.com/parawanderer/FindMy.py?rev=f7d628bc4dea652ec661faff7576d21ff6dadf81" },
-    { name = "machoadi", git = "https://github.com/parawanderer/os-findmy-e?subdirectory=tools%2Fmachoadi&rev=595d39810639d750715babc30b063d4ac8f2c437" },
+    { name = "findmy", git = "https://github.com/wanderdev0/FindMy.py?rev=08db65bd2da6b901617fd788d5aff6ac9bff391c" },
+    { name = "machoadi", git = "https://github.com/wanderdev0/os-findmy-e?subdirectory=tools%2Fmachoadi&rev=595d39810639d750715babc30b063d4ac8f2c437" },
     { name = "pycryptodome", specifier = "==3.22.0" },
     { name = "pyyaml", specifier = "==6.0.2" },
     { name = "pyzipper", specifier = "==0.4.0" },

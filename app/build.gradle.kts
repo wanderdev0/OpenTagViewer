@@ -462,7 +462,7 @@ chaquopy {
             // wheel for desktop platforms and a pure-Python `py3-none-any` one as well.
             // There is no Android wheel, so pip falls back to the pure-Python build - which
             // is correct but markedly slower. The messages here are small enough not to care.
-            install("git+https://github.com/parawanderer/FindMy.py@f7d628bc4dea652ec661faff7576d21ff6dadf81")
+            install("git+https://github.com/wanderdev0/FindMy.py@08db65bd2da6b901617fd788d5aff6ac9bff391c")
 
             install("NSKeyedUnArchiver==1.5")
 

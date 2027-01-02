@@ -79,8 +79,8 @@ constraint-dependencies = [
 ]
 
 [tool.uv.sources]
-FindMy = { git = "https://github.com/parawanderer/FindMy.py", rev = "f7d628bc4dea652ec661faff7576d21ff6dadf81" }
-machoadi = { git = "https://github.com/parawanderer/os-findmy-e", rev = "595d39810639d750715babc30b063d4ac8f2c437", subdirectory = "tools/machoadi" }
+FindMy = { git = "https://github.com/wanderdev0/FindMy.py", rev = "08db65bd2da6b901617fd788d5aff6ac9bff391c" }
+machoadi = { git = "https://github.com/wanderdev0/os-findmy-e", rev = "595d39810639d750715babc30b063d4ac8f2c437", subdirectory = "tools/machoadi" }
 
 [dependency-groups]
 # Only the release build installs this, with `uv sync --no-default-groups --group build`. It is
